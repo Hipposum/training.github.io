@@ -225,6 +225,8 @@ nav.tabs svg{flex:none}
 .workout-summary{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:start;gap:12px}.workout-summary>.row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}.workout-summary .elapsed{white-space:nowrap;overflow-wrap:normal;word-break:normal;min-width:max-content;text-align:right;line-height:1.2;align-self:center;flex-shrink:0}.workout-summary h2{overflow-wrap:normal}
 
 .exercise-nav{display:grid;gap:10px;padding:12px}.exercise-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.exercise-switch{display:flex;gap:2px;background:var(--surface2);border-radius:9px;padding:3px}.exercise-switch button{border:0;background:transparent;color:var(--ink);padding:7px 10px;border-radius:7px;font-weight:600;font-size:12px}.exercise-switch button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 4px #0002}.exercise-meter{height:5px;border-radius:8px;background:var(--surface2);overflow:hidden}.exercise-meter span{display:block;height:100%;background:var(--up)}.exercise-steps{display:flex;flex-wrap:wrap;gap:6px}.exercise-steps button{flex:0 0 34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-weight:700}.exercise-steps button.complete{color:var(--up);border-color:var(--up)}.exercise-steps button[aria-current=step]{outline:2px solid currentColor;outline-offset:1px}.exercise-focus,.exercise-list{display:grid;gap:8px;min-width:0}.exercise-position{font-size:12px;font-weight:600;color:var(--muted);padding:0 4px}.exercise-arrows{display:grid;grid-template-columns:1fr 1fr;gap:8px}.exercise-arrows button:disabled{opacity:.35}.exercise-completed{display:flex;align-items:center;gap:10px;text-align:left;color:var(--ink);width:100%}.exercise-completed span{color:var(--up)}.exercise-completed small{margin-left:auto;white-space:nowrap}.exercise-success{color:var(--up);font-weight:600}
+
+.special-card{display:grid;gap:10px}.special-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}.special-tag{color:var(--accent);font-weight:700;background:var(--surface2);padding:5px 8px;border-radius:8px}.special-phase{border:1px solid var(--line);padding:10px;border-radius:12px;display:grid;gap:8px;min-width:0}.special-phase.phase-done{border-color:var(--up)}.special-transition{text-align:center;font-size:12px;color:var(--muted)}.special-set.set{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 44px;gap:6px}.special-set .chk{min-height:44px}.special-set .fld{min-width:0}.special-set input{min-width:0;width:100%}
 </style>
 
 <div class="wrap">
@@ -352,7 +354,7 @@ function findDay(pid,did){const p=PROGRAMS[pid];return p&&p.days.find(d=>d.id===
 function repsTxt(it){const k=EX[it.ex].kind;if(k==='drop')return `${it.min}+${it.min}+${it.min}`;if(k==='max')return `${it.min}–${it.max} (без обязательного отказа)`;return it.min===it.max?`${it.min}`:`${it.min}–${it.max}`}
 function lastBody(){return S.body.length?S.body[S.body.length-1].weight:65}
 function lastEntry(exId){for(let i=S.workouts.length-1;i>=0;i--){const w=S.workouts[i];const e=(w.entries||[]).find(e=>e.exId===exId&&e.sets&&e.sets.length);if(e)return{w,e}}return null}
-function setsTxt(sets,kind){return sets.map(s=>(kind==='max'?(s.w?'+'+fmtW(s.w):'с/в'):(s.w?fmtW(s.w):'—'))+'×'+s.r).join(' · ')}
+function setsTxt(sets,kind){return sets.map(s=>Array.isArray(s.drops)?s.drops.map(p=>fmtW(p.w)+'×'+p.r).join(' → '):(kind==='max'?(s.w?'+'+fmtW(s.w):'с/в'):(s.w?fmtW(s.w):'—'))+'×'+s.r).join(' · ')}
 function e1rm(w,r){return r>0?w*(1+Math.min(r,15)/30):0}
 function hint(it,last){
   const ex=EX[it.ex],kind=ex.kind||'reps';
@@ -371,7 +373,8 @@ function hint(it,last){
 function weekly(p){const v={};MUSCLES.forEach(([k])=>v[k]=0);p.days.forEach(d=>d.items.forEach(it=>{for(const[m,f]of Object.entries(EX[it.ex].m))v[m]+=it.sets*f}));return v}
 function suggestedDay(){const p=P();for(let i=S.workouts.length-1;i>=0;i--){const w=S.workouts[i];if(w.programId===S.programId){const k=p.days.findIndex(d=>d.id===w.dayId);if(k>=0)return p.days[(k+1)%p.days.length].id}}return p.days[0].id}
 let toastT;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
-function tonnage(w){let t=0;(w.entries||[]).forEach(e=>e.sets.forEach(s=>t+=(s.w||0)*(s.r||0)));return t}
+function setVolume(s){return Array.isArray(s.drops)?s.drops.reduce((a,p)=>a+(p.w||0)*(p.r||0),0):(s.w||0)*(s.r||0)}
+function tonnage(w){let t=0;(w.entries||[]).forEach(e=>e.sets.forEach(s=>t+=setVolume(s)));return t}
 function nsets(w){let n=0;(w.entries||[]).forEach(e=>n+=e.sets.length);return n}
 
 /* ---------- графики ---------- */
@@ -394,7 +397,17 @@ function chart(pts,unit,opts={}){
 function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r||1)));const n=r/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
 
 /* ---------- экраны ---------- */
+function groupIndices(day,i){const tag=day.items[i]?.ss;if(!tag)return [i];let a=i,b=i;while(a>0&&day.items[a-1].ss===tag)a--;while(b+1<day.items.length&&day.items[b+1].ss===tag)b++;return Array.from({length:b-a+1},(_,j)=>a+j)}
+function dropStages(it,ei,d,si){const s=d.entries[ei].sets[si];if(!Array.isArray(s.drops)){const previous=lastEntry(it.ex)?.e.sets;const old=previous?.[si]||previous?.[previous.length-1];s.drops=Array.from({length:3},(_,j)=>({w:j===0?s.w:String(old?.drops?.[j]?.w??''),r:j===0?s.r:'',done:j===0&&!!s.done}));if(s.done){s.legacyDrop=true}}return s.drops}
+function specialRow(ei,si,s,stage=null){const extra=stage===null?'':' data-stage="'+stage+'"',key=stage===null?ei+'-'+si:ei+'-'+si+'-'+stage;return `<div class="set special-set ${s.done?'done':''}"><label class="fld"><input id="w-${key}" data-e="${ei}" data-s="${si}" data-f="w"${extra} inputmode="decimal" value="${esc(s.w??'')}" placeholder="вес" aria-label="Вес"><span>кг</span></label><span class="x">×</span><label class="fld"><input id="r-${key}" data-e="${ei}" data-s="${si}" data-f="r"${extra} inputmode="numeric" value="${esc(s.r??'')}" placeholder="повт" aria-label="Повторы"><span>повт</span></label><button type="button" class="chk" data-act="${stage===null?'done':'drop-done'}" data-e="${ei}" data-s="${si}"${extra} aria-pressed="${!!s.done}" aria-label="Отметить выполнение">✓</button></div>`}
+let specialSelection={};
+function specialRound(d,key,sets){const i=sets.findIndex(s=>!s);const saved=specialSelection[d.id+':'+key];return Number.isInteger(saved)&&saved>=0&&saved<sets.length?saved:i<0?sets.length-1:i}
+function roundButtons(key,si,n){return `<div class="exercise-arrows"><button type="button" class="btn" data-act="special-round" data-id="${key}" data-s="${si-1}" ${si===0?'disabled':''}>← Предыдущий</button><button type="button" class="btn" data-act="special-round" data-id="${key}" data-s="${si+1}" ${si===n-1?'disabled':''}>Следующий →</button></div>`}
+function dropCard(it,ei,d){const sets=d.entries[ei].sets,si=specialRound(d,'d'+ei,sets.map(s=>s.done)),s=sets[si],parts=dropStages(it,ei,d,si);return `<article class="ex special-card"><div class="special-head"><span class="special-tag">Дроп-сет</span><b>Подход ${si+1}/${sets.length}</b></div><div class="ex-n">${esc(EX[it.ex].n)}</div><div class="ex-t">${repsTxt(it)} · отдых ${restTxt(it.rest)} после серии</div>${s.legacyDrop?'<div class="small muted">Старый подход: сохранён только начальный вес. При редактировании можно заполнить остальные этапы.</div>':''}${parts.map((p,j)=>`<div class="special-phase ${p.done?'phase-done':''}"><b>${['Рабочий вес','Первый сброс','Второй сброс'][j]}</b>${specialRow(ei,si,p,j)}</div>${j<2?'<div class="special-transition">↓ Снизь вес без отдыха</div>':''}`).join('')}${roundButtons('d'+ei,si,sets.length)}<div class="ex-tools"><button type="button" class="linkbtn" data-act="addset" data-e="${ei}">+ подход</button>${sets.length>1?`<button type="button" class="linkbtn" data-act="delset" data-e="${ei}">− подход</button>`:''}</div></article>`}
+function superCard(day,ids,d){const n=Math.max(...ids.map(i=>d.entries[i].sets.length)),key='s'+ids[0],si=specialRound(d,key,Array.from({length:n},(_,j)=>ids.every(i=>!d.entries[i].sets[j]||d.entries[i].sets[j].done)));return `<article class="ex special-card"><div class="special-head"><span class="special-tag">Суперсет ${esc(day.items[ids[0]].ss)}</span><b>Круг ${si+1}/${n}</b></div>${ids.map((i,j)=>{const it=day.items[i],s=d.entries[i].sets[si];return `<div class="special-phase ${s?.done?'phase-done':''}"><div class="ex-n">${j+1}. ${esc(EX[it.ex].n)}</div><div class="ex-t">${repsTxt(it)} повторений</div>${s?specialRow(i,si,s):'<div class="small muted">Нет подхода в этом круге</div>'}</div>${j<ids.length-1?'<div class="special-transition">↓ Следующее упражнение без отдыха</div>':''}`}).join('')}<div class="small muted">Отдых после всей пары · ${restTxt(day.items[ids[ids.length-1]].rest)}</div>${roundButtons(key,si,n)}</article>`}
+function focusedCard(day,i,d){const ids=groupIndices(day,i);return ids.length>1?superCard(day,ids,d):exCard(day.items[i],i,d)}
 function exCard(it,ei,draft){
+  if(draft&&EX[it.ex].kind==='drop')return dropCard(it,ei,draft);
   const ex=EX[it.ex],kind=ex.kind||'reps',last=lastEntry(it.ex),h=hint(it,last);
   let html=`<article class="ex"><div class="ex-n">${it.ss?`<span class="ss">${it.ss}</span>`:''}<span>${esc(ex.n)}</span></div>
   <div class="ex-t">${it.sets} × ${repsTxt(it)} · отдых ${restTxt(it.rest)}${it.ss?' · суперсет':''}</div>
@@ -422,7 +435,7 @@ try{if(localStorage.getItem('gymlog-exercise-view')==='list')exerciseView='list'
 function currentExercise(d){if(exerciseWorkout!==d.id){exerciseWorkout=d.id;exerciseIndex=null}const next=d.entries.findIndex(e=>e.sets.some(s=>!s.done));if(exerciseIndex===null||!d.entries[exerciseIndex])exerciseIndex=next<0?d.entries.length-1:next;return exerciseIndex}
 function exerciseCards(day,d){
  const i=currentExercise(d),n=day.items.length,completed=d.entries.filter(e=>e.sets.every(s=>s.done)).length;
- return `<section class="exercise-nav card"><div class="exercise-top"><b>Упражнения · ${completed}/${n}</b><div class="exercise-switch"><button type="button" data-act="exercise-view" data-id="cards" aria-pressed="${exerciseView==='cards'}">Карточки</button><button type="button" data-act="exercise-view" data-id="list" aria-pressed="${exerciseView==='list'}">Список</button></div></div><div class="exercise-meter"><span style="width:${completed/n*100}%"></span></div><div class="exercise-steps">${day.items.map((it,j)=>{const done=d.entries[j].sets.every(s=>s.done);return `<button type="button" data-act="exercise-select" data-e="${j}" class="${done?'complete':''}" aria-current="${i===j?'step':'false'}" aria-label="${esc(EX[it.ex].n)}${done?', выполнено':''}">${done?'✓':j+1}</button>`}).join('')}</div></section>`+(exerciseView==='cards'?`<div class="exercise-focus"><div class="exercise-position">Упражнение ${i+1} из ${n}</div>${exCard(day.items[i],i,d)}<div class="exercise-arrows"><button type="button" class="btn" data-act="exercise-select" data-e="${i-1}" ${i===0?'disabled':''}>← Назад</button><button type="button" class="btn primary" data-act="exercise-select" data-e="${i+1}" ${i===n-1?'disabled':''}>Далее →</button></div></div>`:`<div class="exercise-list">${day.items.map((it,j)=>{const en=d.entries[j],done=en.sets.every(s=>s.done);return done&&j!==i?`<button type="button" class="card exercise-completed" data-act="exercise-select" data-e="${j}"><span>✓</span><b>${esc(EX[it.ex].n)}</b><small>${en.sets.length}/${en.sets.length}</small></button>`:exCard(it,j,d)}).join('')}</div>`)+(completed===n?'<div class="card exercise-success">Все упражнения выполнены! Можно сохранить тренировку.</div>':'');
+ return `<section class="exercise-nav card"><div class="exercise-top"><b>Упражнения · ${completed}/${n}</b><div class="exercise-switch"><button type="button" data-act="exercise-view" data-id="cards" aria-pressed="${exerciseView==='cards'}">Карточки</button><button type="button" data-act="exercise-view" data-id="list" aria-pressed="${exerciseView==='list'}">Список</button></div></div><div class="exercise-meter"><span style="width:${completed/n*100}%"></span></div><div class="exercise-steps">${day.items.map((it,j)=>{const done=d.entries[j].sets.every(s=>s.done);return `<button type="button" data-act="exercise-select" data-e="${j}" class="${done?'complete':''}" aria-current="${i===j?'step':'false'}" aria-label="${esc(EX[it.ex].n)}${done?', выполнено':''}">${done?'✓':j+1}</button>`}).join('')}</div></section>`+(exerciseView==='cards'?`<div class="exercise-focus"><div class="exercise-position">Упражнение ${i+1} из ${n}</div>${focusedCard(day,i,d)}<div class="exercise-arrows"><button type="button" class="btn" data-act="exercise-select" data-e="${groupIndices(day,i)[0]-1}" ${groupIndices(day,i)[0]===0?'disabled':''}>← Назад</button><button type="button" class="btn primary" data-act="exercise-select" data-e="${groupIndices(day,i).slice(-1)[0]+1}" ${groupIndices(day,i).slice(-1)[0]===n-1?'disabled':''}>Далее →</button></div></div>`:`<div class="exercise-list">${day.items.map((it,j)=>{const ids=groupIndices(day,j);if(ids[0]!==j)return '';if(ids.length>1)return superCard(day,ids,d);const en=d.entries[j],done=en.sets.every(s=>s.done);return done&&j!==i?`<button type="button" class="card exercise-completed" data-act="exercise-select" data-e="${j}"><span>✓</span><b>${esc(EX[it.ex].n)}</b><small>${en.sets.length}/${en.sets.length}</small></button>`:exCard(it,j,d)}).join('')}</div>`)+(completed===n?'<div class="card exercise-success">Все упражнения выполнены! Можно сохранить тренировку.</div>':'');
 }
 function renderToday(){
   const d=S.draft;
@@ -469,7 +482,7 @@ function renderProgress(){
     const ex=EX[S.progEx],bw=ex.kind==='max';
     const rows=S.workouts.map(w=>{const e=w.entries.find(e=>e.exId===S.progEx);if(!e||!e.sets.length)return null;
       let best=null;e.sets.forEach(s=>{const v=e1rm((s.w||0)+(bw?(w.bodyWeight||65):0),s.r);if(!best||v>best.v)best={v,s}});
-      return{date:w.date,best,ton:e.sets.reduce((a,s)=>a+(s.w||0)*s.r,0),e}}).filter(Boolean);
+      return{date:w.date,best,ton:e.sets.reduce((a,s)=>a+setVolume(s),0),e}}).filter(Boolean);
     const pts=rows.map(r=>({x:+new Date(r.date),y:Math.round(r.best.v*10)/10}));
     const first=rows[0],lastR=rows[rows.length-1],diff=lastR.best.v-first.best.v;
     exSec=`<section class="card stack"><label for="progEx" class="eyebrow">Упражнение</label>
@@ -544,7 +557,7 @@ function startWorkout(dayId){
 }
 function finish(){
   const d=S.draft,day=findDay(d.programId,d.dayId);
-  const entries=d.entries.map(e=>({exId:e.exId,sets:e.sets.filter(s=>s.done|| (num(s.r)>0&&s.w!=='')).map(s=>({w:num(s.w),r:Math.round(num(s.r))})).filter(s=>s.r>0)})).filter(e=>e.sets.length);
+  const entries=d.entries.map(e=>({exId:e.exId,sets:e.sets.flatMap(s=>{if(Array.isArray(s.drops)&&!s.legacyDrop){const drops=s.drops.filter(p=>p.w!==''&&num(p.r)>0).map(p=>({w:num(p.w),r:Math.round(num(p.r))}));return drops.length?[{w:drops[0].w,r:drops[0].r,drops}]:[]}return (s.done||(num(s.r)>0&&s.w!==''))&&num(s.r)>0?[{w:num(s.w),r:Math.round(num(s.r))}]:[]})})).filter(e=>e.sets.length);
   if(!entries.length){toast('Отметь хотя бы один подход');return}
   const w={id:d.id,date:d.startedAt,programId:d.programId,dayId:d.dayId,dayTitle:day?day.title:'',bodyWeight:lastBody(),dur:Math.max(1,Math.round((Date.now()-new Date(d.startedAt))/60000)),entries};
   S.workouts=S.workouts.filter(x=>x.id!==w.id).concat(w);
@@ -592,6 +605,15 @@ document.addEventListener('click',e=>{
   else if(a==='start')startWorkout(id);
   else if(a==='exercise-view'){exerciseView=id==='list'?'list':'cards';try{localStorage.setItem('gymlog-exercise-view',exerciseView)}catch(e){}rerender()}
   else if(a==='exercise-select'){if(S.draft&&Number.isInteger(ei)&&S.draft.entries[ei]){exerciseIndex=ei;rerender()}}
+  else if(a==='special-round'){if(S.draft&&si>=0){specialSelection[S.draft.id+':'+id]=si;rerender()}}
+  else if(a==='drop-done'){
+    const d=S.draft,it=findDay(d.programId,d.dayId).items[ei],s=d.entries[ei].sets[si],parts=dropStages(it,ei,d,si),j=+b.dataset.stage,p=parts[j];
+    if(!p.done&&(p.w===''||!num(p.r))){toast('Впиши вес и повторы этапа');return}
+    if(!p.done&&parts.slice(0,j).some(x=>!x.done)){toast('Сначала отметь предыдущий этап');return}
+    p.done=!p.done;s.legacyDrop=false;s.w=parts[0].w;s.r=parts[0].r;s.done=parts.every(x=>x.done);
+    if(s.done){startRest(it.rest,EX[it.ex].n);delete specialSelection[d.id+':d'+ei];if(d.entries[ei].sets.every(x=>x.done)){const next=d.entries.findIndex((en,k)=>k>ei&&en.sets.some(x=>!x.done));if(next>=0)exerciseIndex=next}}
+    persistDraft();rerender()
+  }
   else if(a==='done'){
     const d=S.draft,s=d.entries[ei].sets[si],it=findDay(d.programId,d.dayId).items[ei];
     if(!s.done){
@@ -603,10 +625,10 @@ document.addEventListener('click',e=>{
       s.done=true;
       const last=d.entries[ei].sets.every(x=>x.done);
       const nextIt=findDay(d.programId,d.dayId).items[ei+1];
-      const inSS=it.ss&&nextIt&&nextIt.ss===it.ss;
-      if(!inSS)startRest(it.rest,last?'дальше: '+(nextIt?EX[nextIt.ex].n:'финиш'):EX[it.ex].n);
+      const day=findDay(d.programId,d.dayId),ids=groupIndices(day,ei);
+      if(ids.length>1){if(ids.every(i=>!d.entries[i].sets[si]||d.entries[i].sets[si].done)){startRest(day.items[ids[ids.length-1]].rest,'Суперсет '+it.ss);delete specialSelection[d.id+':s'+ids[0]]}}else startRest(it.rest,last?'дальше: '+(nextIt?EX[nextIt.ex].n:'финиш'):EX[it.ex].n);
     }else s.done=false;
-    if(s.done&&d.entries[ei].sets.every(x=>x.done)){const next=d.entries.findIndex((en,j)=>j>ei&&en.sets.some(x=>!x.done));const fallback=d.entries.findIndex(en=>en.sets.some(x=>!x.done));exerciseIndex=next>=0?next:fallback>=0?fallback:ei;if(exerciseView==='cards'&&document.activeElement instanceof HTMLElement)document.activeElement.blur()}
+    const ids=groupIndices(findDay(d.programId,d.dayId),ei);if(s.done&&ids.every(i=>d.entries[i].sets.every(x=>x.done))){const next=d.entries.findIndex((en,j)=>j>ids[ids.length-1]&&en.sets.some(x=>!x.done));const fallback=d.entries.findIndex(en=>en.sets.some(x=>!x.done));exerciseIndex=next>=0?next:fallback>=0?fallback:ei;if(exerciseView==='cards'&&document.activeElement instanceof HTMLElement)document.activeElement.blur()}
     persistDraft();rerender();
   }
   else if(a==='addset'){const en=S.draft.entries[ei],l=en.sets[en.sets.length-1];en.sets.push({w:l?l.w:'',r:'',done:false});persistDraft();rerender()}
@@ -639,7 +661,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target;if(!t.dataset||!t.dataset.f||!S.draft)return;
-  const s=S.draft.entries[+t.dataset.e].sets[+t.dataset.s];s[t.dataset.f]=t.value;s.done=false;const row=t.closest('.set');if(row){row.classList.remove('done');row.querySelector('.chk')?.setAttribute('aria-pressed','false')}persistDraft();
+  const s=S.draft.entries[+t.dataset.e].sets[+t.dataset.s];if(t.dataset.stage!==undefined){const p=s.drops[+t.dataset.stage];p[t.dataset.f]=t.value;p.done=false;s.legacyDrop=false;s.w=s.drops[0].w;s.r=s.drops[0].r}else s[t.dataset.f]=t.value;s.done=false;const row=t.closest('.set');if(row){row.classList.remove('done');row.querySelector('.chk')?.setAttribute('aria-pressed','false')}persistDraft();
 });
 document.addEventListener('change',async e=>{if(e.target.id==='backupFile'&&e.target.files[0]){try{document.getElementById('backup').value=await e.target.files[0].text();document.querySelector('[data-act=import]').click()}catch(err){toast('Не удалось прочитать копию')}}if(e.target.id==='progEx'){S.progEx=e.target.value;rerender()}});
 document.addEventListener('submit',e=>{
