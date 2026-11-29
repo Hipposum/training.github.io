@@ -219,13 +219,15 @@ nav.tabs svg{flex:none}
  #rest .lab{font-size:11px}#rest button{padding:5px;font-size:12px}
 }
 @media(max-width:340px){.form{grid-template-columns:1fr}.day .next{font-size:9px}.stat .v{font-size:16px}.spread{flex-wrap:wrap}}
+
+#rest{z-index:11;bottom:calc(var(--tab-h,65px) + env(safe-area-inset-bottom,0px));pointer-events:none}#rest .in{pointer-events:auto}#restProgress{grid-column:1/-1;width:100%;height:5px;accent-color:currentColor}body.rest-visible #main{padding-bottom:100px}
 </style>
 
 <div class="wrap">
   <header class="top"><h1 id="title">Тренировка</h1><span id="sync" class="sync"><i></i><span>Загрузка…</span></span></header>
   <main id="main" class="stack"></main>
 </div>
-<div id="rest" hidden><div class="in"><div class="t" id="restT">0:00</div><div class="lab" id="restL">Отдых</div><button type="button" data-act="rest+30">+30 с</button><button type="button" data-act="rest-stop">Стоп</button></div></div>
+<div id="rest" hidden><div class="in"><div class="t" id="restT">0:00</div><div class="lab" id="restL">Отдых</div><button type="button" id="restStart" data-act="rest-start">Старт</button><button type="button" id="restAdd" data-act="rest+30" hidden>+30 с</button><button type="button" id="restStop" data-act="rest-stop" hidden>Стоп</button><progress id="restProgress" max="1" value="0" aria-label="Осталось времени отдыха" hidden></progress></div></div>
 <div id="toast" hidden></div>
 <nav class="tabs" aria-label="Разделы"><div class="in">
   <button type="button" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Тренировка</button>
@@ -540,19 +542,35 @@ function finish(){
   lastSig='';S.tab='history';S.openW=w.id;render();window.scrollTo(0,0);
   toast(ok?`Сохранено: ${nsets(w)} подходов`:'Браузер не сохранил данные — скачай копию');if(!ok)downloadBackup();
 }
-let REST=null;
-function startRest(sec,label){REST={end:Date.now()+sec*1000,label};document.getElementById('rest').hidden=false;document.getElementById('rest').classList.remove('over');tick()}
-function stopRest(){REST=null;document.getElementById('rest').hidden=true}
+const REST_KEY='gymlog-rest-v1';
+let REST=null,restAudio=null,restLoadedFor=null;
+function saveRest(){try{if(REST)localStorage.setItem(REST_KEY,JSON.stringify(REST));else localStorage.removeItem(REST_KEY)}catch(e){}}
+function restoreRest(){if(!S.draft)return;if(restLoadedFor===S.draft.id)return;restLoadedFor=S.draft.id;try{const v=JSON.parse(localStorage.getItem(REST_KEY));if(v&&v.workout===S.draft.id&&Number.isFinite(v.end)&&v.duration>0)REST=v;else REST=null}catch(e){REST=null}}
+function unlockRestAudio(){try{const A=window.AudioContext||window.webkitAudioContext;if(A){restAudio=restAudio||new A();if(restAudio.state==='suspended')restAudio.resume().catch(()=>{})}}catch(e){}}
+function restSignal(){try{if(restAudio&&restAudio.state==='running'){const o=restAudio.createOscillator(),g=restAudio.createGain(),t=restAudio.currentTime;o.frequency.value=880;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(restAudio.destination);o.start(t);o.stop(t+.35)}navigator.vibrate?.(200)}catch(e){}}
+function manualRest(){const day=findDay(S.draft.programId,S.draft.dayId);const i=S.draft.entries.findIndex(e=>e.sets.some(s=>!s.done));const it=day?.items[Math.max(0,i)];return {sec:it?.rest||90,label:it?EX[it.ex].n:'между подходами'}}
+function startRest(sec,label){if(!S.draft)return;unlockRestAudio();sec=Math.max(1,Number(sec)||90);restLoadedFor=S.draft.id;REST={end:Date.now()+sec*1000,duration:sec*1000,label,workout:S.draft.id,notified:false};saveRest();tick()}
+function stopRest(){REST=null;saveRest();tick()}
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function tick(){
   const el=document.getElementById('elapsed');
   if(el&&S.draft)el.textContent=mmss((Date.now()-new Date(S.draft.startedAt))/1000);
-  if(REST){const left=(REST.end-Date.now())/1000,box=document.getElementById('rest');
-    document.getElementById('restT').textContent=left>0?mmss(left):'Вперёд';
-    document.getElementById('restL').textContent=left>0?'Отдых · '+REST.label:'Отдых окончен · '+REST.label;
-    box.classList.toggle('over',left<=0);if(left<-6)stopRest()}
+  restoreRest();
+  const box=document.getElementById('rest'),visible=!!S.draft&&S.tab==='today';
+  box.hidden=!visible;document.body.classList.toggle('rest-visible',visible);
+  if(!S.draft)return;
+  const active=!!REST,left=active?(REST.end-Date.now())/1000:0,manual=manualRest();
+  document.getElementById('restT').textContent=active?(left>0?mmss(Math.ceil(left)):'0:00'):mmss(manual.sec);
+  document.getElementById('restL').textContent=active?(left>0?'Отдых · ':'Отдых окончен · ')+REST.label:'Отдых между подходами';
+  document.getElementById('restStart').hidden=active&&left>0;
+  document.getElementById('restAdd').hidden=!active;
+  document.getElementById('restStop').hidden=!active;
+  const progress=document.getElementById('restProgress');progress.hidden=!active;progress.value=active?Math.max(0,Math.min(1,left*1000/REST.duration)):0;
+  box.classList.toggle('over',active&&left<=0);
+  if(active&&left<=0&&!REST.notified){REST.notified=true;saveRest();if(!document.hidden)restSignal()}
 }
 setInterval(tick,500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]');
@@ -583,7 +601,8 @@ document.addEventListener('click',e=>{
   else if(a==='cancel'){S.confirm='cancel';rerender()}
   else if(a==='cancel-yes'){clearTimeout(draftTimer);S.draft=null;S.confirm=null;stopRest();saveLocal();if(DB)dbWrite('draft',null);render();window.scrollTo(0,0)}
   else if(a==='confirm-no'){S.confirm=null;rerender()}
-  else if(a==='rest+30'){if(REST){REST.end=Math.max(REST.end,Date.now())+30000;tick()}}
+  else if(a==='rest-start'){if(S.draft){const m=manualRest();startRest(m.sec,m.label)}}
+  else if(a==='rest+30'){if(REST){unlockRestAudio();const remaining=Math.max(0,REST.end-Date.now());REST.end=Date.now()+remaining+30000;REST.duration=Math.max(REST.duration,remaining+30000);REST.notified=false;saveRest();tick()}}
   else if(a==='rest-stop')stopRest();
   else if(a==='openw'){S.openW=S.openW===id?null:id;S.confirm=null;rerender()}
   else if(a==='delw'){S.confirm='del:'+id;rerender()}
