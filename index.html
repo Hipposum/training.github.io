@@ -221,6 +221,8 @@ nav.tabs svg{flex:none}
 @media(max-width:340px){.form{grid-template-columns:1fr}.day .next{font-size:9px}.stat .v{font-size:16px}.spread{flex-wrap:wrap}}
 
 #rest{z-index:11;bottom:calc(var(--tab-h,65px) + env(safe-area-inset-bottom,0px));pointer-events:none}#rest .in{pointer-events:auto}#restProgress{grid-column:1/-1;width:100%;height:5px;accent-color:currentColor}body.rest-visible #main{padding-bottom:100px}
+
+.workout-summary{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:start;gap:12px}.workout-summary>.row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}.workout-summary .elapsed{white-space:nowrap;overflow-wrap:normal;word-break:normal;min-width:max-content;text-align:right;line-height:1.2;align-self:center;flex-shrink:0}.workout-summary h2{overflow-wrap:normal}
 </style>
 
 <div class="wrap">
@@ -419,7 +421,7 @@ function renderToday(){
     const day=findDay(d.programId,d.dayId);
     if(!day){S.draft=null;return renderToday()}
     const done=d.entries.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0),total=d.entries.reduce((n,e)=>n+e.sets.length,0);
-    return `<section class="card spread"><div class="row"><span class="plate ${day.plate}">${PROGRAMS[d.programId].days.indexOf(day)+1}</span><div><h2>${esc(day.title)}</h2><div class="small muted">${esc(PROGRAMS[d.programId].name)} · ${done}/${total} подходов</div></div></div><div class="elapsed" id="elapsed">0:00</div></section>
+    return `<section class="card spread workout-summary"><div class="row"><span class="plate ${day.plate}">${PROGRAMS[d.programId].days.indexOf(day)+1}</span><div><h2>${esc(day.title)}</h2><div class="small muted">${esc(PROGRAMS[d.programId].name)} · ${done}/${total} подходов</div></div></div><div class="elapsed" id="elapsed">0:00</div></section>
     ${day.items.map((it,i)=>exCard(it,i,d)).join('')}
     ${S.confirm==='cancel'?`<div class="confirm"><b>Удалить незавершённую тренировку?</b><span class="small">Введённые подходы не сохранятся.</span><div class="row"><button type="button" class="btn danger" data-act="cancel-yes">Удалить</button><button type="button" class="btn" data-act="confirm-no">Оставить</button></div></div>`:''}
     <button type="button" class="btn primary block" data-act="finish">Завершить и сохранить</button>
