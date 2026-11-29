@@ -1,0 +1,33 @@
+name: Deploy training PWA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - run: |
+          python3 scripts/icons.py
+          sed -i "s/BUILD_VERSION/$GITHUB_SHA/g" sw.js
+          python3 -m json.tool manifest.webmanifest > /dev/null
+          node --check sw.js
+          python3 -c 'import re; from pathlib import Path; s=Path("index.html").read_text(); Path("/tmp/app.js").write_text("\n".join(re.findall(r"<script>(.*?)</script>",s,re.S)))'
+          node --check /tmp/app.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - uses: actions/deploy-pages@v4
+        id: deployment

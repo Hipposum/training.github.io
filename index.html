@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#1F4FD1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="./icon-192.png"></head><body>
 <title>Дневник тренировок</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -452,7 +452,7 @@ function rerender(){const a=document.activeElement,id=a&&a.id;let s0,s1;try{s0=a
 /* ---------- действия ---------- */
 function startWorkout(dayId){
   const day=P().days.find(d=>d.id===dayId);
-  S.draft={id:'w_'+Date.now().toString(36),programId:S.programId,dayId,startedAt:new Date().toISOString(),entries:day.items.map(it=>({exId:it.ex,sets:Array.from({length:it.sets},(_,i)=>{const prev=lastEntry(it.ex)?.e.sets;const fallback=it.ex==='pullup_plain'?'pullup_w':it.ex==='dips_plain'?'dips_w':null;const old=prev|| (fallback?lastEntry(fallback)?.e.sets:null);return {w:old?.length?String((old[i]||old[old.length-1]).w):((EX[it.ex].kind==='bw'||EX[it.ex].kind==='max')?'0':''),r:'',done:false}})}))};
+  S.draft={id:'w_'+Date.now().toString(36),programId:S.programId,dayId,startedAt:new Date().toISOString(),entries:day.items.map(it=>({exId:it.ex,sets:Array.from({length:it.sets},(_,i)=>{const prev=lastEntry(it.ex)?.e.sets;const old=prev;return {w:old?.length?String((old[i]||old[old.length-1]).w):((EX[it.ex].kind==='bw'||EX[it.ex].kind==='max')?'0':''),r:'',done:false}})}))};
   persistDraft();S.confirm=null;render();window.scrollTo(0,0);
 }
 function finish(){
@@ -532,7 +532,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target;if(!t.dataset||!t.dataset.f||!S.draft)return;
-  const s=S.draft.entries[+t.dataset.e].sets[+t.dataset.s];s[t.dataset.f]=t.value;persistDraft();
+  const s=S.draft.entries[+t.dataset.e].sets[+t.dataset.s];s[t.dataset.f]=t.value;s.done=false;const row=t.closest('.set');if(row){row.classList.remove('done');row.querySelector('.chk')?.setAttribute('aria-pressed','false')}persistDraft();
 });
 document.addEventListener('change',async e=>{if(e.target.id==='backupFile'&&e.target.files[0]){try{document.getElementById('backup').value=await e.target.files[0].text();document.querySelector('[data-act=import]').click()}catch(err){toast('Не удалось прочитать копию')}}if(e.target.id==='progEx'){S.progEx=e.target.value;rerender()}});
 document.addEventListener('submit',e=>{
@@ -546,6 +546,7 @@ document.addEventListener('submit',e=>{
 
 render();
 connect();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(console.error);
 </script>
 
 </body></html>
