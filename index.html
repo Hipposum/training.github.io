@@ -361,7 +361,7 @@ function findDraftDay(d){
   const day=findDay(d.programId,d.dayId);
   // Older drafts retain their original exercise order so unsaved sets stay aligned.
   if(day&&d.programId==='optimized'&&d.dayId==='o_extra'&&d.entries[3]?.exId==='side_plank'){
-    const plank={ex:'side_plank',sets:2,min:30,max:45,rest:60,ss:'',note:'На каждую сторону; записывай время одной стороны',added:false};
+    const plank={ex:'side_plank',sets:2,min:30,max:45,rest:60,ss:'',note:'Можно пропустить: боковой планки больше нет в новом плане.',added:false};
     return {...day,items:[...day.items.slice(0,3),plank,...day.items.slice(3)]};
   }
   if(d.programId!=='optimized'||d.dayId!=='o2'||d.entries[day?.items.length-1]?.exId!=='hlr')return day;
