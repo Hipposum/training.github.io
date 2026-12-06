@@ -281,6 +281,7 @@ const EX={
   rdl:{n:'Румынская тяга',m:{ham:1,glute:.5},big:1},
   hlr:{n:'Подъёмы ног в висе',m:{abs:1},kind:'bw'},
   cable_crunch:{n:'Скручивания на блоке',m:{abs:1}},
+  ab_machine:{n:'Скручивания в тренажёре',m:{abs:1}},
   latpd:{n:'Тяга верхнего блока к груди',m:{back:1,bi:.5},big:1},
   incline_db:{n:'Жим гантелей на наклонной',m:{chest:1,front:.5,tri:.5},big:1},
   cable_row:{n:'Горизонтальная тяга блока',m:{back:1,bi:.5,rear:.5},big:1},
@@ -295,7 +296,7 @@ const EX={
 const PROGRAMS={
   optimized:{name:'Оптимизированный гибрид',tag:'Рекомендую',desc:'71 рабочий подход: акцент на плечи, спину и верх груди; ноги дважды в неделю.',days:[
     {id:'o1',title:'Верх — сила',plate:'blue',items:[['bench',3,5,8,180],['tbar',3,6,10,150],['latpd',3,8,12,120],['incline_db',3,8,12,120],['ohp',2,8,12,150],['lat_seated',4,12,20,90],['rear_fly',3,12,20,90]]},
-    {id:'o2',title:'Ноги + руки',plate:'red',items:[['leg_press',4,8,12,180],['rdl',3,8,10,180],['leg_curl',3,10,15,90],['leg_ext',2,12,15,90],['calf',3,12,20,90],['bb_curl',3,10,12,90],['oh_db_ext',3,10,15,90],['hlr',3,10,15,90]]},
+    {id:'o2',title:'Ноги + руки',plate:'red',items:[['leg_press',4,8,12,180],['rdl',3,8,10,180],['leg_curl',3,10,15,90],['leg_ext',2,12,15,90],['calf',3,12,20,90],['bb_curl',3,10,12,90],['oh_db_ext',3,10,15,90],['ab_machine',3,12,15,90,'','Выдох на скручивании, вдох на возврате. Вес отдельно от блока.']]},
     {id:'o3',title:'Верх — объём + ноги',plate:'yellow',items:[['pullup_plain',3,6,12,150,'','Начни с собственного веса'],['incline_db',3,8,12,150],['cable_row',3,10,12,120],['dips_plain',3,8,12,150,'','Начни с собственного веса'],['lat_seated',4,12,20,90],['rear_fly',3,12,20,90],['hammer_curl',2,10,15,90],['rope_pd',2,10,15,90],['leg_press',3,10,15,150]]}
   ]},
   hybrid:{name:'Тренер + доработки',tag:'Рекомендую',
@@ -356,6 +357,11 @@ const todayISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezone
 const restTxt=s=>s>=120?f1(s/60)+' мин':s+' с';
 const P=()=>PROGRAMS[S.programId];
 function findDay(pid,did){const p=PROGRAMS[pid];return p&&p.days.find(d=>d.id===did)}
+function findDraftDay(d){
+  const day=findDay(d.programId,d.dayId);
+  if(d.programId!=='optimized'||d.dayId!=='o2'||d.entries[day?.items.length-1]?.exId!=='hlr')return day;
+  return {...day,items:day.items.map(it=>it.ex==='ab_machine'?{...it,ex:'hlr',min:10,note:''}:it)};
+}
 function repsTxt(it){const k=EX[it.ex].kind;if(k==='time')return `${it.min}–${it.max} ${EX[it.ex].unit}`;if(k==='drop')return `${it.min}+${it.min}+${it.min}`;if(k==='max')return `${it.min}–${it.max} (без обязательного отказа)`;return it.min===it.max?`${it.min}`:`${it.min}–${it.max}`}
 function lastBody(){return S.body.length?S.body[S.body.length-1].weight:65}
 function lastEntry(exId){for(let i=S.workouts.length-1;i>=0;i--){const w=S.workouts[i];const e=(w.entries||[]).find(e=>e.exId===exId&&e.sets&&e.sets.length);if(e)return{w,e}}return null}
@@ -414,7 +420,7 @@ function superCard(day,ids,d){const n=Math.max(...ids.map(i=>d.entries[i].sets.l
 function focusedCard(day,i,d){const ids=groupIndices(day,i);return ids.length>1?superCard(day,ids,d):exCard(day.items[i],i,d)}
 function exCard(it,ei,draft){
   if(draft&&EX[it.ex].kind==='drop')return dropCard(it,ei,draft);
-  const ex=EX[it.ex],kind=ex.kind||'reps',last=lastEntry(it.ex),h=(S.draft?findDay(S.draft.programId,S.draft.dayId):P().days.find(d=>d.id===S.dayId))?.optional?null:hint(it,last);
+  const ex=EX[it.ex],kind=ex.kind||'reps',last=lastEntry(it.ex),h=(S.draft?findDraftDay(S.draft):P().days.find(d=>d.id===S.dayId))?.optional?null:hint(it,last);
   let html=`<article class="ex"><div class="ex-n">${it.ss?`<span class="ss">${it.ss}</span>`:''}<span>${esc(ex.n)}</span></div>
   <div class="ex-t">${it.sets} × ${repsTxt(it)}${it.rest?' · отдых '+restTxt(it.rest):''}${it.ss?' · суперсет':''}</div>
   ${last?`<div class="ex-last"><span class="muted">${dDay(last.w.date)}:</span> ${esc(setsTxt(last.e.sets,kind,ex.unit))}</div>`:''}
@@ -446,7 +452,7 @@ function exerciseCards(day,d){
 function renderToday(){
   const d=S.draft;
   if(d){
-    const day=findDay(d.programId,d.dayId);
+    const day=findDraftDay(d);
     if(!day){S.draft=null;return renderToday()}
     const done=d.entries.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0),total=d.entries.reduce((n,e)=>n+e.sets.length,0);
     return `<section class="card spread workout-summary"><div class="row"><span class="plate ${day.plate}">${PROGRAMS[d.programId].days.indexOf(day)+1}</span><div><h2>${esc(day.title)}</h2><div class="small muted">${esc(PROGRAMS[d.programId].name)} · ${done}/${total} подходов</div></div></div><div class="elapsed" id="elapsed">0:00</div></section>
@@ -562,7 +568,7 @@ function startWorkout(dayId){
   persistDraft();S.confirm=null;render();window.scrollTo(0,0);
 }
 function finish(){
-  const d=S.draft,day=findDay(d.programId,d.dayId);
+  const d=S.draft,day=findDraftDay(d);
   const entries=d.entries.map(e=>({exId:e.exId,sets:e.sets.flatMap(s=>{if(Array.isArray(s.drops)&&!s.legacyDrop){const drops=s.drops.filter(p=>p.w!==''&&num(p.r)>0).map(p=>({w:num(p.w),r:Math.round(num(p.r))}));return drops.length?[{w:drops[0].w,r:drops[0].r,drops}]:[]}return (s.done||(num(s.r)>0&&s.w!==''))&&num(s.r)>0?[{w:num(s.w),r:Math.round(num(s.r))}]:[]})})).filter(e=>e.sets.length);
   if(!entries.length){toast('Отметь хотя бы один подход');return}
   const w={id:d.id,date:d.startedAt,programId:d.programId,dayId:d.dayId,dayTitle:day?day.title:'',bodyWeight:lastBody(),dur:Math.max(1,Math.round((Date.now()-new Date(d.startedAt))/60000)),entries};
@@ -578,7 +584,7 @@ function saveRest(){try{if(REST)localStorage.setItem(REST_KEY,JSON.stringify(RES
 function restoreRest(){if(!S.draft)return;if(restLoadedFor===S.draft.id)return;restLoadedFor=S.draft.id;try{const v=JSON.parse(localStorage.getItem(REST_KEY));if(v&&v.workout===S.draft.id&&Number.isFinite(v.end)&&v.duration>0)REST=v;else REST=null}catch(e){REST=null}}
 function unlockRestAudio(){try{const A=window.AudioContext||window.webkitAudioContext;if(A){restAudio=restAudio||new A();if(restAudio.state==='suspended')restAudio.resume().catch(()=>{})}}catch(e){}}
 function restSignal(){try{if(restAudio&&restAudio.state==='running'){const o=restAudio.createOscillator(),g=restAudio.createGain(),t=restAudio.currentTime;o.frequency.value=880;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(restAudio.destination);o.start(t);o.stop(t+.35)}navigator.vibrate?.(200)}catch(e){}}
-function manualRest(){const day=findDay(S.draft.programId,S.draft.dayId);const i=S.draft.entries.findIndex(e=>e.sets.some(s=>!s.done));const it=day?.items[Math.max(0,i)];return {sec:it?.rest||90,label:it?EX[it.ex].n:'между подходами'}}
+function manualRest(){const day=findDraftDay(S.draft);const i=S.draft.entries.findIndex(e=>e.sets.some(s=>!s.done));const it=day?.items[Math.max(0,i)];return {sec:it?.rest||90,label:it?EX[it.ex].n:'между подходами'}}
 function startRest(sec,label){if(!S.draft)return;unlockRestAudio();sec=Math.max(1,Number(sec)||90);restLoadedFor=S.draft.id;REST={end:Date.now()+sec*1000,duration:sec*1000,label,workout:S.draft.id,notified:false};saveRest();tick()}
 function stopRest(){REST=null;saveRest();tick()}
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -613,7 +619,7 @@ document.addEventListener('click',e=>{
   else if(a==='exercise-select'){if(S.draft&&Number.isInteger(ei)&&S.draft.entries[ei]){exerciseIndex=ei;rerender()}}
   else if(a==='special-round'){if(S.draft&&si>=0){specialSelection[S.draft.id+':'+id]=si;rerender()}}
   else if(a==='drop-done'){
-    const d=S.draft,it=findDay(d.programId,d.dayId).items[ei],s=d.entries[ei].sets[si],parts=dropStages(it,ei,d,si),j=+b.dataset.stage,p=parts[j];
+    const d=S.draft,it=findDraftDay(d).items[ei],s=d.entries[ei].sets[si],parts=dropStages(it,ei,d,si),j=+b.dataset.stage,p=parts[j];
     if(!p.done&&(p.w===''||!num(p.r))){toast('Впиши вес и повторы этапа');return}
     if(!p.done&&parts.slice(0,j).some(x=>!x.done)){toast('Сначала отметь предыдущий этап');return}
     p.done=!p.done;s.legacyDrop=false;s.w=parts[0].w;s.r=parts[0].r;s.done=parts.every(x=>x.done);
@@ -621,7 +627,7 @@ document.addEventListener('click',e=>{
     persistDraft();rerender()
   }
   else if(a==='done'){
-    const d=S.draft,s=d.entries[ei].sets[si],it=findDay(d.programId,d.dayId).items[ei];
+    const d=S.draft,s=d.entries[ei].sets[si],it=findDraftDay(d).items[ei];
     if(!s.done){
       const wi=document.getElementById(`w-${ei}-${si}`),ri=document.getElementById(`r-${ei}-${si}`);
       if(s.w===''&&wi&&/^[\d.,]+$/.test(wi.placeholder))s.w=wi.placeholder;
@@ -630,11 +636,11 @@ document.addEventListener('click',e=>{
       if(!num(s.r)){toast('Впиши количество повторов');return}
       s.done=true;
       const last=d.entries[ei].sets.every(x=>x.done);
-      const nextIt=findDay(d.programId,d.dayId).items[ei+1];
-      const day=findDay(d.programId,d.dayId),ids=groupIndices(day,ei);
+      const nextIt=findDraftDay(d).items[ei+1];
+      const day=findDraftDay(d),ids=groupIndices(day,ei);
       if(ids.length>1){if(ids.every(i=>!d.entries[i].sets[si]||d.entries[i].sets[si].done)){startRest(day.items[ids[ids.length-1]].rest,'Суперсет '+it.ss);delete specialSelection[d.id+':s'+ids[0]]}}else if(it.rest>0)startRest(it.rest,last?'дальше: '+(nextIt?EX[nextIt.ex].n:'финиш'):EX[it.ex].n);
     }else s.done=false;
-    const ids=groupIndices(findDay(d.programId,d.dayId),ei);if(s.done&&ids.every(i=>d.entries[i].sets.every(x=>x.done))){const next=d.entries.findIndex((en,j)=>j>ids[ids.length-1]&&en.sets.some(x=>!x.done));const fallback=d.entries.findIndex(en=>en.sets.some(x=>!x.done));exerciseIndex=next>=0?next:fallback>=0?fallback:ei;if(exerciseView==='cards'&&document.activeElement instanceof HTMLElement)document.activeElement.blur()}
+    const ids=groupIndices(findDraftDay(d),ei);if(s.done&&ids.every(i=>d.entries[i].sets.every(x=>x.done))){const next=d.entries.findIndex((en,j)=>j>ids[ids.length-1]&&en.sets.some(x=>!x.done));const fallback=d.entries.findIndex(en=>en.sets.some(x=>!x.done));exerciseIndex=next>=0?next:fallback>=0?fallback:ei;if(exerciseView==='cards'&&document.activeElement instanceof HTMLElement)document.activeElement.blur()}
     persistDraft();rerender();
   }
   else if(a==='addset'){const en=S.draft.entries[ei],l=en.sets[en.sets.length-1];en.sets.push({w:l?l.w:'',r:'',done:false});persistDraft();rerender()}
