@@ -1,4 +1,18 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#1F4FD1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="./icon-192.png"></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#1F4FD1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="./icon-192.png"><style>
+.warmup{margin:0;border:1px solid #cce5dd;border-radius:16px;background:#f1faf6;color:#173b33;min-width:0}
+.warmup>summary{cursor:pointer;min-height:44px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}
+.warmup>summary::-webkit-details-marker{display:none}
+.warmup>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 4px 0;flex:none}
+.warmup[open]>summary::after{transform:rotate(225deg);margin-bottom:0}
+.warmup-title{flex:1;font-size:15px}.warmup-time{font-size:12px;white-space:nowrap;color:#355e54}
+.warmup-body{padding:0 12px 12px}.warmup-note{margin:8px 0 12px;line-height:1.45;font-size:13px}
+.warmup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.warmup-move{background:#fff;border:1px solid #dcebe5;border-radius:12px;padding:10px;display:grid;grid-template-columns:104px 1fr;align-items:start;gap:8px}
+.warmup-move svg{display:block;width:100%;height:auto;background:#edf7f2;border-radius:8px}
+.warmup-move b{display:block;font-size:13px}.warmup-move small{display:block;margin:3px 0;color:#315b50}.warmup-move p{margin:0;font-size:12px;line-height:1.45}
+.warmup-foot{margin:10px 0 0;font-size:12px;line-height:1.45}
+.warmup-active{margin-bottom:10px}
+.warmup-move .warmup-arrow{stroke:#ad5525;stroke-width:2.5}</style></head><body>
 <title>Дневник тренировок</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -454,6 +468,18 @@ function exerciseCards(day,d){
  const i=currentExercise(d),n=day.items.length,completed=d.entries.filter(e=>e.sets.every(s=>s.done)).length;
  return `<section class="exercise-nav card"><div class="exercise-top"><b>Упражнения · ${completed}/${n}</b><div class="exercise-switch"><button type="button" data-act="exercise-view" data-id="cards" aria-pressed="${exerciseView==='cards'}">Карточки</button><button type="button" data-act="exercise-view" data-id="list" aria-pressed="${exerciseView==='list'}">Список</button></div></div><div class="exercise-meter"><span style="width:${completed/n*100}%"></span></div><div class="exercise-steps">${day.items.map((it,j)=>{const done=d.entries[j].sets.every(s=>s.done);return `<button type="button" data-act="exercise-select" data-e="${j}" class="${done?'complete':''}" aria-current="${i===j?'step':'false'}" aria-label="${esc(EX[it.ex].n)}${done?', выполнено':''}">${done?'✓':j+1}</button>`}).join('')}</div></section>`+(exerciseView==='cards'?`<div class="exercise-focus"><div class="exercise-position">Упражнение ${i+1} из ${n}</div>${focusedCard(day,i,d)}<div class="exercise-arrows"><button type="button" class="btn" data-act="exercise-select" data-e="${groupIndices(day,i)[0]-1}" ${groupIndices(day,i)[0]===0?'disabled':''}>← Назад</button><button type="button" class="btn primary" data-act="exercise-select" data-e="${groupIndices(day,i).slice(-1)[0]+1}" ${groupIndices(day,i).slice(-1)[0]===n-1?'disabled':''}>Далее →</button></div></div>`:`<div class="exercise-list">${day.items.map((it,j)=>{const ids=groupIndices(day,j);if(ids[0]!==j)return '';if(ids.length>1)return superCard(day,ids,d);const en=d.entries[j],done=en.sets.every(s=>s.done);return done&&j!==i?`<button type="button" class="card exercise-completed" data-act="exercise-select" data-e="${j}"><span>✓</span><b>${esc(EX[it.ex].n)}</b><small>${en.sets.length}/${en.sets.length}</small></button>`:exCard(it,j,d)}).join('')}</div>`)+(completed===n?'<div class="card exercise-success">Все упражнения выполнены! Можно сохранить тренировку.</div>':'');
 }
+
+const WARMUP_MOVES=[
+  {name:'Кошка–корова', dose:'6–8 плавных повторов', tip:'На четвереньках. На выдохе округли спину, на вдохе мягко прогнись и раскрой грудь. Шею не запрокидывай.', label:'На четвереньках: округление и мягкий прогиб спины', art:'<path d="M37 33C54 61 85 61 105 36" opacity=".27"/><path d="M37 33C55 12 86 13 105 36M37 33L33 69H24M105 36L100 67H123M37 33L26 40"/><circle cx="19" cy="45" r="7"/><path class="warmup-arrow" d="M72 55V31M65 38L72 31L79 38"/>'},
+  {name:'Рука и нога на четвереньках', dose:'4–5 раз на сторону', tip:'Вытяни противоположные руку и ногу. Задержись на секунду. Не разворачивай таз и не прогибай поясницу.', label:'На четвереньках: одна рука вытянута вперёд, противоположная нога назад', art:'<path d="M47 36L43 70H35M95 37L89 68H107M47 36L61 29L95 37M47 36L34 34M47 36L25 30H8M95 37L117 34L140 33"/><circle cx="27" cy="27" r="7"/><path class="warmup-arrow" d="M10 15H35M16 10L10 15L16 20M111 19H138M132 14L138 19L132 24"/>'},
+  {name:'Ягодичный мост', dose:'8–10 повторов', tip:'Ляг на спину, стопы на коврике. Подними таз до линии плечи–таз–колени, не прогибаясь в пояснице.', label:'Лёжа на спине: плечи и стопы на коврике, таз поднят', art:'<path d="M35 64H91L111 33" opacity=".27"/><path d="M34 64L69 43L109 26L126 68H137M36 64L54 68H74"/><circle cx="24" cy="63" r="8"/><path class="warmup-arrow" d="M69 68V51M63 57L69 51L75 57"/>'}
+];
+function warmupCard(active=false){
+  return `<details class="warmup${active?' warmup-active':''}"><summary><b class="warmup-title">Разминка на коврике</b><span class="warmup-time">4–5 мин</span></summary>
+  <div class="warmup-body"><p class="warmup-note">Один лёгкий круг перед тренировкой: разомни спину и включи ягодицы. Двигайся плавно, без боли.</p>
+  <div class="warmup-grid">${WARMUP_MOVES.map(m=>`<article class="warmup-move"><svg viewBox="0 0 148 82" role="img" aria-label="${m.label}" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 73H140" stroke="#8ab6a7" stroke-width="2"/><g stroke="#215648" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${m.art}</g></svg><div><b>${m.name}</b><small>${m.dose}</small><p>${m.tip}</p></div></article>`).join('')}</div>
+  <p class="warmup-foot">Потом сделай 1–2 лёгких подводящих подхода первого силового упражнения.</p></div></details>`;
+}
 function renderToday(){
   const d=S.draft;
   if(d){
@@ -461,6 +487,7 @@ function renderToday(){
     if(!day){S.draft=null;return renderToday()}
     const done=d.entries.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0),total=d.entries.reduce((n,e)=>n+e.sets.length,0);
     return `<section class="card spread workout-summary"><div class="row"><span class="plate ${day.plate}">${PROGRAMS[d.programId].days.indexOf(day)+1}</span><div><h2>${esc(day.title)}</h2><div class="small muted">${esc(PROGRAMS[d.programId].name)} · ${done}/${total} подходов</div></div></div><div class="elapsed" id="elapsed">0:00</div></section>
+    ${warmupCard(true)}
     ${exerciseCards(day,d)}
     ${S.confirm==='cancel'?`<div class="confirm"><b>Удалить незавершённую тренировку?</b><span class="small">Введённые подходы не сохранятся.</span><div class="row"><button type="button" class="btn danger" data-act="cancel-yes">Удалить</button><button type="button" class="btn" data-act="confirm-no">Оставить</button></div></div>`:''}
     <button type="button" class="btn primary block" data-act="finish">Завершить и сохранить</button>
@@ -471,6 +498,7 @@ function renderToday(){
   const sets=day.items.reduce((n,i)=>n+i.sets,0);
   return `<div class="days">${p.days.map((x,i)=>`<button type="button" class="day ${x.optional?'optional-day':''}" data-act="day" data-id="${x.id}" aria-pressed="${x.id===dayId}"><span class="plate ${x.plate}">${x.optional?'+':i+1}</span><b>${esc(x.title)}</b>${x.optional?'<span class="small muted">По желанию · 35–45 мин</span>':''}${x.id===sug?'<span class="next">Следующая</span>':''}</button>`).join('')}</div>
   <section class="card stack"><div><div class="eyebrow">${esc(p.name)}</div><h2>${esc(day.title)}</h2><div class="small muted">${day.items.length} упражнений · ${sets} подходов${lastOf?' · последний раз '+dShort(lastOf.date):''}</div></div>
+  ${warmupCard()}
   <button type="button" class="btn primary block" data-act="start" data-id="${day.id}">Начать тренировку</button></section>
   ${day.items.map((it,i)=>exCard(it,i,null)).join('')}`;
 }
