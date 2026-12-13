@@ -855,16 +855,82 @@ function exerciseCards(day,d){
  return `<section class="exercise-nav card"><div class="exercise-top"><b>Упражнения · ${completed}/${n}</b><div class="exercise-switch"><button type="button" data-act="exercise-view" data-id="cards" aria-pressed="${exerciseView==='cards'}">Карточки</button><button type="button" data-act="exercise-view" data-id="list" aria-pressed="${exerciseView==='list'}">Список</button></div></div><div class="exercise-meter"><span style="width:${completed/n*100}%"></span></div><div class="exercise-steps">${day.items.map((it,j)=>{const done=d.entries[j].sets.every(s=>s.done);return `<button type="button" data-act="exercise-select" data-e="${j}" class="${done?'complete':''}" aria-current="${i===j?'step':'false'}" aria-label="${esc(EX[it.ex].n)}${done?', выполнено':''}">${done?'✓':j+1}</button>`}).join('')}</div></section>`+(exerciseView==='cards'?`<div class="exercise-focus"><div class="exercise-position">Упражнение ${i+1} из ${n}</div>${focusedCard(day,i,d)}<div class="exercise-arrows"><button type="button" class="btn" data-act="exercise-select" data-e="${groupIndices(day,i)[0]-1}" ${groupIndices(day,i)[0]===0?'disabled':''}>← Назад</button><button type="button" class="btn primary" data-act="exercise-select" data-e="${groupIndices(day,i).slice(-1)[0]+1}" ${groupIndices(day,i).slice(-1)[0]===n-1?'disabled':''}>Далее →</button></div></div>`:`<div class="exercise-list">${day.items.map((it,j)=>{const ids=groupIndices(day,j);if(ids[0]!==j)return '';if(ids.length>1)return superCard(day,ids,d);const en=d.entries[j],done=en.sets.every(s=>s.done);return done&&j!==i?`<button type="button" class="card exercise-completed" data-act="exercise-select" data-e="${j}"><span>✓</span><b>${esc(EX[it.ex].n)}</b><small>${en.sets.length}/${en.sets.length}</small></button>`:exCard(it,j,d)}).join('')}</div>`)+(completed===n?'<div class="card exercise-success">Все упражнения выполнены! Можно сохранить тренировку.</div>':'');
 }
 
-const WARMUP_MOVES=[
-  {name:'Кошка–корова', dose:'6–8 плавных повторов', tip:'На четвереньках. На выдохе округли спину, на вдохе мягко прогнись и раскрой грудь. Шею не запрокидывай.', label:'На четвереньках: округление и мягкий прогиб спины', art:'<path d="M37 33C54 61 85 61 105 36" opacity=".27"/><path d="M37 33C55 12 86 13 105 36M37 33L33 69H24M105 36L100 67H123M37 33L26 40"/><circle cx="19" cy="45" r="7"/><path class="warmup-arrow" d="M72 55V31M65 38L72 31L79 38"/>'},
-  {name:'Рука и нога на четвереньках', dose:'4–5 раз на сторону', tip:'Вытяни противоположные руку и ногу. Задержись на секунду. Не разворачивай таз и не прогибай поясницу.', label:'На четвереньках: одна рука вытянута вперёд, противоположная нога назад', art:'<path d="M47 36L43 70H35M95 37L89 68H107M47 36L61 29L95 37M47 36L34 34M47 36L25 30H8M95 37L117 34L140 33"/><circle cx="27" cy="27" r="7"/><path class="warmup-arrow" d="M10 15H35M16 10L10 15L16 20M111 19H138M132 14L138 19L132 24"/>'},
-  {name:'Ягодичный мост', dose:'8–10 повторов', tip:'Ляг на спину, стопы на коврике. Подними таз до линии плечи–таз–колени, не прогибаясь в пояснице.', label:'Лёжа на спине: плечи и стопы на коврике, таз поднят', art:'<path d="M35 64H91L111 33" opacity=".27"/><path d="M34 64L69 43L109 26L126 68H137M36 64L54 68H74"/><circle cx="24" cy="63" r="8"/><path class="warmup-arrow" d="M69 68V51M63 57L69 51L75 57"/>'}
-];
+const WARMUP_MOVES={
+  "base": [
+    {
+      "name": "Ходьба или велотренажёр",
+      "dose": "2 минуты",
+      "tip": "Лёгкий темп: можешь спокойно разговаривать.",
+      "label": "Ходьба в лёгком темпе",
+      "art": "<circle cx=\"87\" cy=\"16\" r=\"7\"/><path d=\"M81 26L67 45L85 49L96 69H108M67 45L59 61L39 66H30M77 31L93 36L104 29M76 33L60 34L52 45\"/><path class=\"warmup-arrow\" d=\"M21 21H47M41 15L47 21L41 27\"/>"
+    },
+    {
+      "name": "Ролик для верхней части спины",
+      "dose": "30–45 секунд · по желанию",
+      "tip": "Поддерживай голову руками и мягко прокатай область лопаток. Не катай шею и поясницу.",
+      "label": "Ролик под верхней частью спины, колени согнуты",
+      "art": "<circle cx=\"19\" cy=\"42\" r=\"7\"/><path d=\"M28 44L50 49L82 57L104 34L120 70H135M28 45L38 27L23 24M38 27L50 33\" /><circle cx=\"51\" cy=\"63\" r=\"10\"/><path class=\"warmup-arrow\" d=\"M39 16H67M44 11L39 16L44 21M62 11L67 16L62 21\"/>"
+    },
+    {
+      "name": "Кошка–корова",
+      "dose": "6 плавных повторов",
+      "tip": "На четвереньках плавно округли спину и вернись в комфортный мягкий прогиб. Не запрокидывай голову и не дави в крайние положения.",
+      "label": "На четвереньках: округление и мягкий прогиб спины",
+      "art": "<path d=\"M37 33C54 61 85 61 105 36\" opacity=\".27\"/><path d=\"M37 33C55 12 86 13 105 36M37 33L33 69H24M105 36L100 67H123M37 33L26 40\"/><circle cx=\"19\" cy=\"45\" r=\"7\"/><path class=\"warmup-arrow\" d=\"M72 55V31M65 38L72 31L79 38\"/>"
+    },
+    {
+      "name": "«Открытая книга»",
+      "dose": "5 раз на сторону",
+      "tip": "Ляг на бок, согни колени и держи их вместе. Верхнюю руку раскрывай назад; поворачивай грудную клетку, не тяни поясницу.",
+      "label": "На боку: согнутые колени вместе, верхняя рука раскрывается назад",
+      "art": "<circle cx=\"27\" cy=\"51\" r=\"8\"/><path d=\"M37 53H83L103 64H128M83 55L106 73H127M45 51L63 41L95 40\" opacity=\".35\"/><path d=\"M37 53H82L104 63H125M82 55L103 68H126M47 51L46 35L23 26\"/><path class=\"warmup-arrow\" d=\"M75 26Q61 10 40 14M47 8L40 14L47 19\"/>"
+    }
+  ],
+  "upper": [
+    {
+      "name": "Подъём рук по стене",
+      "dose": "8 повторов",
+      "tip": "Предплечья на стене. Веди их вверх только настолько, насколько можешь без дополнительного прогиба в пояснице. Если неудобно, пропусти.",
+      "label": "Предплечья скользят вверх по стене",
+      "art": "<path d=\"M120 12V73\" opacity=\".35\"/><circle cx=\"79\" cy=\"29\" r=\"7\"/><path d=\"M75 40L68 55L68 72H84M74 42L101 41L104 22L112 20\" opacity=\".3\"/><path d=\"M75 40L68 55L68 72H84M74 42L91 32L101 13L108 10\"/><path class=\"warmup-arrow\" d=\"M113 46V18M108 23L113 18L117 23\"/>"
+    },
+    {
+      "name": "Разведение лёгкой резинки",
+      "dose": "10–12 повторов",
+      "tip": "Держи резинку перед грудью, локти мягкие. Разведи руки без рывка и не поднимай плечи. Остановись до жжения.",
+      "label": "Руки разводят резинку на уровне груди",
+      "art": "<circle cx=\"74\" cy=\"19\" r=\"7\"/><path d=\"M74 29V64M74 58L60 72M74 58L88 72M74 34L51 39L23 37M74 34L97 39L125 37\"/><path d=\"M23 37H125\" stroke=\"#ad5525\" stroke-dasharray=\"4 4\"/><path class=\"warmup-arrow\" d=\"M41 23H24M29 18L24 23L29 28M107 23H124M119 18L124 23L119 28\"/>"
+    }
+  ],
+  "lower": [
+    {
+      "name": "Ягодичный мост",
+      "dose": "6–8 повторов",
+      "tip": "Лёжа на спине, упирайся стопами и плавно подними таз до комфортной высоты. Не поднимайся выше за счёт прогиба поясницы.",
+      "label": "Лёжа на спине: плечи и стопы на коврике, таз поднят",
+      "art": "<path d=\"M35 64H91L111 33\" opacity=\".27\"/><path d=\"M34 64L69 43L109 26L126 68H137M36 64L54 68H74\"/><circle cx=\"24\" cy=\"63\" r=\"8\"/><path class=\"warmup-arrow\" d=\"M69 68V51M63 57L69 51L75 57\"/>"
+    },
+    {
+      "name": "Рука и нога на четвереньках",
+      "dose": "5 раз на сторону",
+      "tip": "Медленно вытягивай противоположные руку и ногу. Не разворачивай таз. Если хочется прогнуться, вытягивай ногу ниже.",
+      "label": "На четвереньках: одна рука вытянута вперёд, противоположная нога назад",
+      "art": "<path d=\"M47 36L43 70H35M95 37L89 68H107M47 36L61 29L95 37M47 36L34 34M47 36L25 30H8M95 37L117 34L140 33\"/><circle cx=\"27\" cy=\"27\" r=\"7\"/><path class=\"warmup-arrow\" d=\"M10 15H35M16 10L10 15L16 20M111 19H138M132 14L138 19L132 24\"/>"
+    }
+  ]
+};
+function warmupMoves(moves){
+  return `<div class="warmup-grid">${moves.map(m=>`<article class="warmup-move"><svg viewBox="0 0 148 82" role="img" aria-label="${esc(m.label)}" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 73H140" stroke="#8ab6a7" stroke-width="2"/><g stroke="#215648" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${m.art}</g></svg><div><b>${esc(m.name)}</b><small>${esc(m.dose)}</small><p>${esc(m.tip)}</p></div></article>`).join('')}</div>`;
+}
 function warmupCard(active=false){
-  return `<details class="warmup${active?' warmup-active':''}"><summary><b class="warmup-title">Разминка на коврике</b><span class="warmup-time">4–5 мин</span></summary>
-  <div class="warmup-body"><p class="warmup-note">Один лёгкий круг перед тренировкой: разомни спину и включи ягодицы. Двигайся плавно, без боли.</p>
-  <div class="warmup-grid">${WARMUP_MOVES.map(m=>`<article class="warmup-move"><svg viewBox="0 0 148 82" role="img" aria-label="${m.label}" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 73H140" stroke="#8ab6a7" stroke-width="2"/><g stroke="#215648" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${m.art}</g></svg><div><b>${m.name}</b><small>${m.dose}</small><p>${m.tip}</p></div></article>`).join('')}</div>
-  <p class="warmup-foot">Потом сделай 1–2 лёгких подводящих подхода первого силового упражнения.</p></div></details>`;
+  return `<details class="warmup${active?' warmup-active':''}"><summary><b class="warmup-title">Разминка перед тренировкой</b><span class="warmup-time">7–9 мин</span></summary>
+  <div class="warmup-body"><p class="warmup-note">Сначала общая часть, затем один блок на выбор. Один лёгкий круг без усталости. Оставляй естественное положение поясницы; не пытайся силой убрать прогиб. Если движение усиливает боль, пропусти его.</p>
+  ${warmupMoves(WARMUP_MOVES.base)}
+  <p class="warmup-note"><b>Перед тренировкой верха</b></p>
+  ${warmupMoves(WARMUP_MOVES.upper)}
+  <p class="warmup-note"><b>Перед тренировкой ног</b></p>
+  ${warmupMoves(WARMUP_MOVES.lower)}
+  <p class="warmup-foot"><b>Дальше:</b> 2–3 разминочных подхода первого силового упражнения с постепенным повышением веса. Если времени мало, пропусти ролик, а не разминочные подходы.</p></div></details>`;
 }
 function renderToday(){
   const d=S.draft;
