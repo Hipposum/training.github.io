@@ -110,7 +110,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .ex-tools{display:flex;gap:6px;margin-top:8px}
 .linkbtn{border:0;background:none;color:var(--accent);font-size:13px;font-weight:600;padding:4px 2px}
 /* bars */
-.vol{display:grid;grid-template-columns:minmax(0,1fr) repeat(5, minmax(42px,1fr));gap:6px 8px;align-items:center;font-size:13px}
+.vol{display:grid;grid-template-columns:minmax(0,1fr) repeat(6, minmax(42px,1fr));gap:6px 8px;align-items:center;font-size:13px}
 .vol .hd{font-size:11px;color:var(--muted);font-weight:600;text-align:right}
 .cell{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;border-radius:6px;padding:2px 6px}
 .cell.low{background:var(--warn-soft);color:var(--warn)} .cell.zero{background:var(--bad-soft);color:var(--bad)} .cell.hi{background:var(--accent-soft);color:var(--accent)}
@@ -210,7 +210,7 @@ h2{font-size:20px;line-height:1.25;text-wrap:wrap}
 .stat{min-width:0;padding:10px 8px;overflow-wrap:normal}
 .stat .v{font-size:clamp(18px,5.5vw,24px);white-space:nowrap;letter-spacing:-.025em}
 .stat .l{margin-top:4px;line-height:1.35;overflow-wrap:anywhere}
-.vol{min-width:420px;grid-template-columns:minmax(100px,1.3fr) repeat(5,minmax(52px,1fr));gap:6px}
+.vol{min-width:480px;grid-template-columns:minmax(100px,1.3fr) repeat(6,minmax(52px,1fr));gap:6px}
 .vol .hd{white-space:nowrap;font-size:10px}
 .mrow{grid-template-columns:minmax(88px,1fr) minmax(48px,1.35fr) 48px;gap:7px}
 .hbody .l,.plist div{align-items:baseline}
@@ -340,6 +340,7 @@ const EX={
 // [упражнение, подходы, повт. от, до, отдых сек, суперсет, заметка, новое?]
 for(const [id,name] of Object.entries({"leg_press":"Жим ногами","rdl":"Румынская тяга","leg_curl":"Сгибание ног","leg_ext":"Разгибание ног","calf":"Подъёмы на носки","bb_curl":"Сгибание рук со штангой","oh_db_ext":"Разгибание рук с гантелью из-за головы сидя","ab_machine":"Скручивания в тренажёре","pullup_plain":"Подтягивания","incline_db":"Жим гантелей на наклонной","cable_row":"Горизонтальная тяга блока","dips_plain":"Отжимания на брусьях","lat_seated":"Махи в стороны сидя","rear_fly":"Обратная бабочка","bench":"Жим штанги лёжа","tbar":"Тяга Т-грифа","latpd":"Тяга верхнего блока к груди","ohp":"Жим штанги над головой"})) EX[id].n=name;
 const PROGRAMS={
+  pump4:{"name":"Объём и памп · 4 недели","tag":"Новый блок","desc":"3 тренировки в неделю: приоритет руки, спина, грудь и пресс; поддерживающая нагрузка ног.","days":[{"id":"pump_b","title":"B · Ноги, руки и пресс","plate":"red","items":[["leg_press",3,8,12,150,"",""],["rdl",3,8,10,150,"",""],["leg_curl",2,10,15,90,"",""],["leg_ext",2,12,15,75,"",""],["calf",2,12,20,75,"",""],["bb_curl",3,10,15,90,"A","Без раскачки; 1–2 повтора в запасе после первой недели."],["oh_db_ext",3,10,15,90,"A","Чередуй со сгибаниями; отдых 90 с после пары."],["ab_machine",3,12,20,75,"","Выдох на скручивании; не тяни шеей."]]},{"id":"pump_c","title":"C · Спина, грудь и руки","plate":"yellow","items":[["latpd",3,10,15,120,"","Без рывков; контролируй возврат."],["incline_db",3,8,12,150,"",""],["cable_row",3,10,15,120,"",""],["dips_plain",2,8,12,150,"","Свой вес; при дискомфорте плеч пропусти."],["leg_press",2,10,15,120,"","Поддерживающий объём, запас 3 повтора."],["lat_seated",2,12,20,75,"",""],["rear_fly",2,12,20,75,"",""],["hammer_curl",2,12,15,90,"B","Нейтральный хват; контроль движения."],["rope_pd",2,12,15,90,"B","Чередуй с молотками; отдых 90 с после пары."],["ab_machine",2,12,20,75,"",""]]},{"id":"pump_a","title":"A · Грудь, спина, руки и пресс","plate":"blue","items":[["bench",3,8,12,150,"","Не гонись за максимумом."],["tbar",3,8,12,150,"",""],["latpd",3,10,15,120,"",""],["incline_db",2,10,15,120,"",""],["lat_seated",3,12,20,75,"",""],["rear_fly",2,12,20,75,"",""],["bb_curl",2,12,15,90,"C",""],["oh_db_ext",2,12,15,90,"C","Отдых 90 с после пары."],["ab_machine",2,12,20,75,"",""]]}]},
   gif4:{"name":"Четыре недели с GIF","tag":"Новый план","desc":"Три тренировки в неделю. Спина, плечи и верх груди. Ноги дважды в неделю.","days":[{"id":"gif_b","title":"B · Четверг · Ноги и руки","plate":"red","items":[["leg_press",4,8,12,180,"",""],["rdl",3,8,10,180,"",""],["leg_curl",3,10,15,90,"",""],["leg_ext",2,12,15,90,"",""],["calf",2,12,20,90,"",""],["bb_curl",3,8,12,90,"",""],["oh_db_ext",3,10,15,90,"",""],["ab_machine",2,12,15,90,"",""]]},{"id":"gif_c","title":"C · Суббота · Верх и лёгкий жим ногами","plate":"yellow","items":[["pullup_plain",3,8,12,150,"","Отдых 2,5–3 минуты. При необходимости добавь 30 секунд."],["leg_press",3,10,15,150,"",""],["incline_db",3,8,12,150,"",""],["cable_row",3,10,12,120,"",""],["dips_plain",2,8,12,150,"",""],["lat_seated",4,12,20,90,"",""],["rear_fly",2,12,20,90,"",""]]},{"id":"gif_a","title":"A · Вторник · Верх с акцентом на силу","plate":"blue","items":[["bench",3,6,8,180,"",""],["tbar",3,8,12,150,"",""],["latpd",3,8,12,120,"",""],["incline_db",2,8,12,150,"",""],["ohp",2,8,10,150,"",""],["lat_seated",4,12,20,90,"",""],["rear_fly",2,12,20,90,"",""]]}]},
   optimized:{name:'Оптимизированный гибрид',tag:'Прежний план',desc:'71 рабочий подход: акцент на плечи, спину и верх груди; ноги дважды в неделю.',days:[
     {id:'o1',title:'Верх — сила',plate:'blue',items:[['bench',3,5,8,180],['tbar',3,6,10,150],['latpd',3,8,12,120],['incline_db',3,8,12,120],['ohp',2,8,12,150],['lat_seated',4,12,20,90],['rear_fly',3,12,20,90]]},
@@ -374,7 +375,7 @@ const TARGET_RATE=[0.15,0.25]; // кг в неделю
 
 /* ---------- состояние и хранение ---------- */
 const LS='gymlog.v1';
-const S={programId:'gif4',workouts:[],body:[],draft:null,tab:'today',dayId:null,progEx:null,confirm:null,openW:null,mode:'pending'};
+const S={programId:'pump4',workouts:[],body:[],draft:null,tab:'today',dayId:null,progEx:null,confirm:null,openW:null,mode:'pending'};
 let DEV='d'+Math.random().toString(36).slice(2,9);
 try{const d=localStorage.getItem('gymlog.dev');if(d)DEV=d;else localStorage.setItem('gymlog.dev',DEV)}catch(e){}
 // Opt the previous default into the new block once. A saved workout remains on its exact template.
@@ -426,15 +427,27 @@ function findDraftDay(d){
 }
 function repsTxt(it){const k=EX[it.ex].kind;if(k==='time')return `${it.min}–${it.max} ${EX[it.ex].unit}`;if(k==='drop')return `${it.min}+${it.min}+${it.min}`;if(k==='max')return `${it.min}–${it.max} (без обязательного отказа)`;return it.min===it.max?`${it.min}`:`${it.min}–${it.max}`}
 function lastBody(){return S.body.length?S.body[S.body.length-1].weight:null}
-function lastEntry(exId,dayId=S.draft?.dayId||S.dayId||suggestedDay()){for(let i=S.workouts.length-1;i>=0;i--){const w=S.workouts[i];if((S.draft?.programId||S.programId)==='gif4'&&(w.programId!=='gif4'||w.dayId!==dayId))continue;const e=(w.entries||[]).find(e=>e.exId===exId&&e.sets&&e.sets.length);if(e)return{w,e}}return null}
+function lastEntry(exId,dayId=S.draft?.dayId||S.dayId||suggestedDay()){
+  const pid=S.draft?.programId||S.programId;
+  let fallback=null;
+  for(let i=S.workouts.length-1;i>=0;i--){
+    const w=S.workouts[i],e=(w.entries||[]).find(e=>e.exId===exId&&e.sets&&e.sets.length);
+    if(!e)continue;
+    if(pid==='gif4'&&(w.programId!=='gif4'||w.dayId!==dayId))continue;
+    if(pid==='pump4'&&(w.programId!=='pump4'||w.dayId!==dayId)){fallback??={w,e};continue}
+    return {w,e}
+  }
+  return fallback;
+}
 function setsTxt(sets,kind,unit){if(kind==='time')return sets.map(s=>s.r+' '+unit).join(' · ');return sets.map(s=>Array.isArray(s.drops)?s.drops.map(p=>fmtW(p.w)+'×'+p.r).join(' → '):(kind==='max'?(s.w?'+'+fmtW(s.w):'с/в'):(s.w?fmtW(s.w):'—'))+'×'+s.r).join(' · ')}
 function e1rm(w,r){return r>0?w*(1+Math.min(r,15)/30):0}
 function hint(it,last){
   const ex=EX[it.ex],kind=ex.kind||'reps';
   if(kind==='time')return null;
-  if((S.draft?.programId||S.programId)==='gif4'){
+  if(['gif4','pump4'].includes(S.draft?.programId||S.programId)){
     if(kind==='max')return {c:'',t:'Свой вес. Сохраняй запас повторов.'};
     if(!last)return {c:'',t:'Подбери вес с запасом на 2–3 повтора.'};
+    if((S.draft?.programId||S.programId)==='pump4'&&(last.w.programId!=='pump4'||last.w.dayId!==(S.draft?.dayId||S.dayId||suggestedDay())))return {c:'',t:'Предыдущий вес — ориентир; подбери его под новый диапазон с запасом 2–3 повтора.'};
     if(last.e.sets.length>=it.sets&&last.e.sets.every(s=>s.r>=it.max&&s.w===last.e.sets[0].w))return {c:'up',t:'Если оставалось два повтора, прибавь минимальный шаг веса.'};
     if(last.e.sets.some(s=>s.r<it.min))return {c:'warn',t:'Увеличь паузу или снизь вес, если запаса не хватает.'};
     return {c:'hold',t:'Сохраняй вес, постепенно добавляй повторы с запасом.'};
@@ -452,7 +465,9 @@ function hint(it,last){
   return{c:'warn',t:`${fmtW(top)} кг — добери до ${it.min} во всех подходах`};
 }
 function weekly(p){const v={};MUSCLES.forEach(([k])=>v[k]=0);p.days.filter(d=>!d.optional).forEach(d=>d.items.forEach(it=>{for(const[m,f]of Object.entries(EX[it.ex].m))v[m]+=it.sets*f}));return v}
-function suggestedDay(){const p=P(),days=p.days.filter(d=>!d.optional);for(let i=S.workouts.length-1;i>=0;i--){const w=S.workouts[i];if(w.programId===S.programId){const k=days.findIndex(d=>d.id===w.dayId);if(k>=0)return days[(k+1)%days.length].id}}return days[0].id}
+function suggestedDay(){const p=P(),days=p.days.filter(d=>!d.optional);for(let i=S.workouts.length-1;i>=0;i--){const w=S.workouts[i];if(w.programId===S.programId){const k=days.findIndex(d=>d.id===w.dayId);if(k>=0)return days[(k+1)%days.length].id}}
+  if(S.programId==='pump4'){const prev=[...S.workouts].reverse().find(w=>w.programId==='gif4'&&['gif_a','gif_b','gif_c'].includes(w.dayId));if(prev){const k=days.findIndex(d=>d.id==='pump_'+prev.dayId.slice(-1));if(k>=0)return days[(k+1)%days.length].id}}
+  return days[0].id}
 let toastT;function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
 function setVolume(s){return Array.isArray(s.drops)?s.drops.reduce((a,p)=>a+(p.w||0)*(p.r||0),0):(s.w||0)*(s.r||0)}
 function tonnage(w){let t=0;(w.entries||[]).forEach(e=>e.sets.forEach(s=>t+=setVolume(s)));return t}
@@ -1122,8 +1137,15 @@ function warmupCard(active=false){
   ${warmupMoves(WARMUP_MOVES.lower)}
   <p class="warmup-foot"><b>Дальше:</b> 2–3 разминочных подхода первого силового упражнения с постепенным повышением веса. Если времени мало, пропусти ролик, а не разминочные подходы.</p></div></details>`;
 }
-function blockCue(){
-  const first=S.workouts.find(w=>w.programId==='gif4');
+function isFourWeekBlock(pid){return pid==='gif4'||pid==='pump4'}
+function blockCue(pid=S.draft?.programId||S.programId){
+  const first=S.workouts.find(w=>w.programId===pid);
+  if(pid==='pump4'){
+    const count=S.workouts.filter(w=>w.programId===pid).length;
+    const week=Math.floor(count/3)+1;
+    const cues=['Вход в блок: оставляй 2–3 повтора в запасе, особенно на базовых движениях.','Добавляй повторы при хорошей технике. Запас 1–2 на изоляции, 2 на базе.','Если восстановился, прибавь минимальный вес после достижения верхней границы. Не добавляй подходы.','Сохрани качество, не работай до отказа; при усталости убери последний подход в изоляции.'];
+    return week>4?'12 тренировок завершены. Вернись к обычной программе или продолжи умеренно после оценки восстановления.':'Блок '+week+'/4 · '+cues[week-1];
+  }
   const week=first?Math.floor((Date.now()-Date.parse(first.date))/604800000)+1:1;
   const cues=['Оставляй 2–3 повтора в запасе. Подбери рабочий вес.','Запас 2 повтора. Попробуй добавить один повтор в сумме за упражнение.','Запас 2 повтора. Достиг верха диапазона во всех подходах — прибавь минимальный вес.','Запас 2 повтора. Сравни подходы с первой неделей при той же технике.'];
   return week>4?'Четыре недели прошли. Сравни результаты в разделе «Прогресс» и оцени восстановление.':'Неделя '+Math.max(1,week||1)+' из 4 · '+cues[Math.max(1,week||1)-1];
@@ -1134,8 +1156,8 @@ function renderToday(){
     const day=findDraftDay(d);
     if(!day){S.draft=null;return renderToday()}
     const done=d.entries.reduce((n,e)=>n+e.sets.filter(s=>s.done).length,0),total=d.entries.reduce((n,e)=>n+e.sets.length,0);
-    return `<section class="card spread workout-summary"><div class="row"><span class="plate ${day.plate}">${d.programId==='gif4'?day.title[0]:PROGRAMS[d.programId].days.indexOf(day)+1}</span><div><h2>${esc(day.title)}</h2><div class="small muted">${esc(PROGRAMS[d.programId].name)} · ${done}/${total} подходов</div></div></div><div class="elapsed" id="elapsed">0:00</div></section>
-    ${d.programId==='gif4'?'<div class="block-note">'+blockCue()+'</div>':''}
+    return `<section class="card spread workout-summary"><div class="row"><span class="plate ${day.plate}">${isFourWeekBlock(d.programId)?day.title[0]:PROGRAMS[d.programId].days.indexOf(day)+1}</span><div><h2>${esc(day.title)}</h2><div class="small muted">${esc(PROGRAMS[d.programId].name)} · ${done}/${total} подходов</div></div></div><div class="elapsed" id="elapsed">0:00</div></section>
+    ${isFourWeekBlock(d.programId)?'<div class="block-note">'+blockCue(d.programId)+'</div>':''}
   ${warmupCard(true)}
     ${exerciseCards(day,d)}
     ${S.confirm==='cancel'?`<div class="confirm"><b>Удалить незавершённую тренировку?</b><span class="small">Введённые подходы не сохранятся.</span><div class="row"><button type="button" class="btn danger" data-act="cancel-yes">Удалить</button><button type="button" class="btn" data-act="confirm-no">Оставить</button></div></div>`:''}
@@ -1145,9 +1167,9 @@ function renderToday(){
   const p=P(),sug=suggestedDay(),dayId=S.dayId&&p.days.some(x=>x.id===S.dayId)?S.dayId:sug,day=p.days.find(x=>x.id===dayId);
   const lastOf=[...S.workouts].reverse().find(w=>w.dayId===day.id);
   const sets=day.items.reduce((n,i)=>n+i.sets,0);
-  return `<div class="days">${p.days.map((x,i)=>`<button type="button" class="day ${x.optional?'optional-day':''}" data-act="day" data-id="${x.id}" aria-pressed="${x.id===dayId}"><span class="plate ${x.plate}">${x.id.startsWith('gif_')?x.title[0]:(x.optional?'+':i+1)}</span><b>${esc(x.id.startsWith('gif_')?x.title.split(' · ')[1]:x.title)}</b>${x.optional?'<span class="small muted">По желанию · 35–45 мин</span>':''}${x.id===sug?'<span class="next">Следующая</span>':''}</button>`).join('')}</div>
+  return `<div class="days">${p.days.map((x,i)=>`<button type="button" class="day ${x.optional?'optional-day':''}" data-act="day" data-id="${x.id}" aria-pressed="${x.id===dayId}"><span class="plate ${x.plate}">${isFourWeekBlock(S.programId)?x.title[0]:(x.optional?'+':i+1)}</span><b>${esc(x.id.startsWith('gif_')?x.title.split(' · ')[1]:x.id.startsWith('pump_')?x.title.slice(4):x.title)}</b>${x.optional?'<span class="small muted">По желанию · 35–45 мин</span>':''}${x.id===sug?'<span class="next">Следующая</span>':''}</button>`).join('')}</div>
   <section class="card stack"><div><div class="eyebrow">${esc(p.name)}</div><h2>${esc(day.title)}</h2><div class="small muted">${day.items.length} упражнений · ${sets} ${sets%10>=2&&sets%10<=4&&(sets%100<12||sets%100>14)?'подхода':'подходов'}${lastOf?' · последний раз '+dShort(lastOf.date):''}</div></div>
-  ${S.programId==='gif4'?'<div class="block-note">'+blockCue()+'</div>':''}
+  ${isFourWeekBlock(S.programId)?'<div class="block-note">'+blockCue(S.programId)+'</div>':''}
   ${warmupCard()}
   <button type="button" class="btn primary block" data-act="start" data-id="${day.id}">Начать тренировку</button></section>
   ${day.items.map((it,i)=>exCard(it,i,null)).join('')}`;
@@ -1212,24 +1234,24 @@ function renderBody(){
   ${b.length?`<section class="card"><table><thead><tr><th>Дата</th><th class="r">Вес</th><th class="r">Талия</th><th class="r">Бицепс</th><th></th></tr></thead><tbody>${[...b].reverse().map(x=>`<tr><td>${dDay(x.date)}</td><td class="r">${f1(x.weight)}</td><td class="r">${x.waist?f1(x.waist):'—'}</td><td class="r">${x.arm?f1(x.arm):'—'}</td><td class="r"><button type="button" class="linkbtn" style="color:var(--bad)" data-act="delb" data-id="${esc(x.id)}" aria-label="Удалить замер">✕</button></td></tr>`).join('')}</tbody></table></section>`:''}`;
 }
 function renderPlan(){
-  const p=P(), newPlan=S.programId==='gif4';
-  const keys=['gif4','optimized','hybrid','coach','gpt'],vols=keys.map(k=>weekly(PROGRAMS[k]));
+  const p=P(), newPlan=isFourWeekBlock(S.programId),pump=S.programId==='pump4';
+  const keys=['pump4','gif4','optimized','hybrid','coach','gpt'],vols=keys.map(k=>weekly(PROGRAMS[k]));
   const cls=v=>v===0?'zero':v<8?'low':v>20?'hi':'';
   return `<section class="stack"><h2>Программа</h2>${keys.map(k=>{const p=PROGRAMS[k];const sets=p.days.filter(d=>!d.optional).reduce((a,d)=>a+d.items.reduce((b,i)=>b+i.sets,0),0);
-    return `<button type="button" class="prog" data-act="prog" data-id="${k}" aria-pressed="${k===S.programId}"><span class="radio"></span><span><span class="row"><b>${esc(p.name)}</b><span class="chip ${k==='gif4'?'acc':''}">${esc(p.tag)}</span></span><span class="small muted" style="display:block;margin-top:4px">${esc(p.desc)}</span><span class="small" style="display:block;margin-top:4px">${sets} ${sets%10===1&&sets%100!==11?'подход':'подходов'} в неделю</span></span></button>`}).join('')}</section>
+    return `<button type="button" class="prog" data-act="prog" data-id="${k}" aria-pressed="${k===S.programId}"><span class="radio"></span><span><span class="row"><b>${esc(p.name)}</b><span class="chip ${k==='pump4'?'acc':''}">${esc(p.tag)}</span></span><span class="small muted" style="display:block;margin-top:4px">${esc(p.desc)}</span><span class="small" style="display:block;margin-top:4px">${sets} ${sets%10===1&&sets%100!==11?'подход':'подходов'} в неделю</span></span></button>`}).join('')}</section>
   <section class="card stack"><div class="eyebrow">Текущая программа</div><h2>${esc(p.name)}</h2>
-  ${newPlan?'<p class="small">Четверг — B, суббота — C, вторник — A. Между тренировками оставляй хотя бы один день отдыха. Если пропустил занятие, продолжи со следующего дня цикла.</p>':''}
+  ${newPlan?'<p class="small">Порядок B → C → A. Между тренировками оставляй хотя бы один день отдыха. Если пропустил занятие, продолжи со следующего дня цикла.</p>':''}
   ${p.days.map((d,i)=>`<details class="pd" ${i===0?'open':''}><summary><span class="plate ${d.plate}">${newPlan?d.title[0]:d.optional?'+':i+1}</span>${esc(newPlan?d.title.slice(4):d.title)}</summary><div>${d.items.map(it=>`<article class="gif-row"><div class="ex-n">${esc(EX[it.ex].n)}</div><div class="ex-t">${it.sets} × ${repsTxt(it)}${it.rest?' · отдых '+restTxt(it.rest):''}</div>${it.note?'<div class="ex-note">'+esc(it.note)+'</div>':''}${techniqueCard(it.ex)}</article>`).join('')}</div></details>`).join('')}</section>
   ${newPlan?`<section class="card stack"><h2>Как прибавлять</h2><ul class="points small">
   <li>Перед первым силовым упражнением выполни 2–3 разминочных подхода с постепенным повышением веса.</li>
-  <li>В первую неделю оставляй в запасе 2–3 повтора, в следующие три недели — 2.</li>
+  <li>${pump?'В первую неделю оставляй 2–3 повтора в запасе. Затем на базовых — 2; на изоляции — 1–2, если хорошо восстанавливаешься. Не тренируйся через боль.':'В первую неделю оставляй в запасе 2–3 повтора, в следующие три недели — 2.'}</li>
   <li>Сначала прибавляй повторы. Дойдя до верхней границы во всех подходах с запасом и хорошей техникой, прибавь минимальный шаг веса. В подтягиваниях и на брусьях пока работай со своим весом.</li>
-  <li>Если движение причиняет боль, остановись. Сверяй настройки тренажёра с его моделью.</li>
+  <li>Если движение причиняет боль, остановись. Сверяй настройки тренажёра с его моделью.</li>${pump?'<li>Суперсеты рук: сгибание, разгибание, затем 90 секунд отдыха. Если сильно падает качество, выполняй их раздельно. На последней неделе при усталости убери последний изолирующий подход.</li>':''}
   </ul></section>`:''}
   <section class="card stack"><div class="eyebrow">Питание и восстановление</div><p class="small">Если цель — набор массы, ориентируйся на средний утренний вес за неделю. Измерения можно добавлять в разделе «Тело».</p>
   <p class="small">Ориентир по белку — около 1,6 г на кг массы тела в день. Если средний вес не растёт 2–3 недели, попробуй добавить 100–150 ккал в день. Старайся спать 7–9 часов.</p></section>
   <section class="card stack"><div><div class="eyebrow">Подходов в неделю</div><h2>Объём по мышцам</h2><p class="small muted">Красное — нет нагрузки, оранжевое — меньше 8, синее — больше 20. Вспомогательная работа = ½ подхода.</p></div>
-  <div style="overflow-x:auto"><div class="vol"><span></span>${keys.map(k=>`<span class="hd">${k==='gif4'?'4 нед.':k==='optimized'?'Гибрид':k==='hybrid'?'Доработ.':k==='coach'?'Тренер':'Full body'}</span>`).join('')}
+  <div style="overflow-x:auto"><div class="vol"><span></span>${keys.map(k=>`<span class="hd">${k==='pump4'?'Памп':k==='gif4'?'4 нед.':k==='optimized'?'Гибрид':k==='hybrid'?'Доработ.':k==='coach'?'Тренер':'Full body'}</span>`).join('')}
   ${MUSCLES.map(([m,n])=>`<span>${n}</span>${vols.map(v=>`<span class="cell ${cls(v[m])}">${f1(v[m])}</span>`).join('')}`).join('')}</div></div></section>
   <section class="card stack"><details class="gif-credits"><summary><b>Источники демонстраций</b></summary><p class="small">3D-демонстрации © 2026 Nitin Raturi, <a href="https://fitness.raturi.in/credits/" target="_blank" rel="noreferrer noopener">Fitness</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer noopener" target="_blank">CC BY 4.0</a>. Изменены ракурсы, оборудование и отдельные движения. Сцены преобразованы в GIF. Модель тела — MakeHuman, CC0.</p>${Object.keys(GIF_DEMOS).map(id=>`<p class="small"><b>${esc(EX[id].n)}</b><br>${esc(GIF_DEMOS[id].source||'Локальная демонстрация')}</p>`).join('')}</details></section>
   <section class="card stack"><div><div class="eyebrow">Данные</div><h2>Резервная копия</h2></div>
