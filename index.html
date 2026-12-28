@@ -25,6 +25,41 @@
 .tech-frames svg{display:block;width:100%;height:auto;max-height:132px}
 .tech-frames figcaption{font-size:11px;line-height:1.25;color:#1c4339}
 .tech-ground{stroke:#dbeae3;stroke-width:1.5}.tech-gear{stroke:#7d9d90;stroke-width:3}.tech-body{stroke:#204c40;stroke-width:3.5}.tech-weight{stroke:#a64e26;stroke-width:3}
+</style><style>
+/* Nutrition — uses the diary's light/dark palette */
+nav.tabs .in{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+nav.tabs button{font-size:clamp(8px,2.4vw,10.5px)}
+.food-page{gap:12px}
+.food-page h2,.food-page h3{margin:0}
+.food-page h3{font-size:15px}
+.food-page p{margin:0;line-height:1.55}
+.food-hero{background:var(--surface);border-left:3px solid var(--up)}
+.food-nav,.food-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.food-days{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.food-nav button,.food-days button{min-width:0;min-height:44px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.food-nav button[aria-pressed=true],.food-days button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.food-recipe{border:1px solid var(--line);background:var(--surface);border-radius:14px;overflow:hidden}
+.food-recipe>summary{list-style:none;padding:12px;min-height:76px;display:grid;grid-template-columns:58px minmax(0,1fr) 18px;gap:12px;align-items:center;cursor:pointer}
+.food-recipe>summary::-webkit-details-marker{display:none}
+.food-thumb,.food-step-icon{background:#edf3f0;color:#3a5960;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.food-thumb{width:58px;height:58px}.food-thumb svg{width:52px;height:52px}.food-step-icon{width:56px;height:56px}.food-step-icon svg{width:49px;height:49px}
+.food-recipe-main{display:grid;min-width:0;gap:3px}.food-recipe-main strong{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.food-meal-label{font-size:12px;font-weight:600;color:var(--accent)}
+.food-time{font-size:11.5px;line-height:1.4;color:var(--muted)}
+.food-chevron{font-size:22px;color:var(--muted);transition:transform .15s}.food-recipe[open] .food-chevron{transform:rotate(180deg)}
+.food-recipe-body{border-top:1px solid var(--line);padding:14px;display:grid;gap:12px}
+.food-ingredients{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.food-ingredients li{padding:7px 9px;background:var(--surface2);border-radius:7px;font-size:13px}
+.food-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.food-steps li{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:start;gap:10px}
+.food-steps b{display:block;color:var(--accent);font-size:12px;margin:0 0 3px}
+.food-steps p{font-size:13px;line-height:1.5}
+.food-blender{border:1px solid var(--line);border-radius:12px;background:var(--surface2);padding:12px;display:grid;gap:12px}
+.food-blender-title{display:flex;gap:9px;align-items:center}.food-blender-title svg{width:39px;height:39px;flex:none;background:#edf3f0;border-radius:8px;padding:3px}
+.food-shop h3{margin-bottom:7px}.food-shop .food-check{display:grid;grid-template-columns:23px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13px;cursor:pointer}
+.food-shop .food-check:last-child{border-bottom:0}.food-check input{width:21px;height:21px;margin:0;accent-color:var(--accent)}.food-check b{font-size:12px;color:var(--muted);white-space:nowrap}.food-check.checked span{text-decoration:line-through;color:var(--muted)}
+.food-safety summary{font-weight:600;cursor:pointer;padding:3px 0}.food-safety p{margin:7px 0 0}
+@media(max-width:350px){.food-recipe>summary{grid-template-columns:48px minmax(0,1fr) 14px;gap:8px;padding:10px}.food-thumb{width:48px;height:48px}.food-thumb svg{width:43px;height:43px}.food-shop .food-check{gap:6px;font-size:12px}}
 </style></head><body>
 <title>Дневник тренировок</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -286,6 +321,7 @@ details.pd[open]>summary::after{content:'−'}
   <button type="button" data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M5 15l5-5 4 3 6-7"/></svg>Прогресс</button>
   <button type="button" data-tab="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><path d="M5 10l7-2 7 2M12 8v7M9 21l3-6 3 6"/></svg>Тело</button>
   <button type="button" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>План</button>
+<button type="button" data-tab="nutrition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v6a3 3 0 006 0V3M7 3v18M15 3c-3 3-3 8 0 10h4V3zM19 13v8"/></svg>Питание</button>
 </div></nav>
 
 <script>
@@ -1270,12 +1306,76 @@ function renderPlan(){
   <textarea id="backup" placeholder="Сюда вставляется или копируется резервная копия (JSON)"></textarea></section>`;
 }
 
-const TITLES={today:'Тренировка',history:'История',progress:'Прогресс',body:'Тело',plan:'План'};
+/* ---------- питание: отдельное локальное состояние ---------- */
+const FOOD_RECIPES={"oats":{"title":"Овсянка с фруктами и яйцами","time":"15 мин","kind":"pot","ings":["Овсяные хлопья — 70 г","Молоко — 250 мл","Банан или другой фрукт — 120 г","Арахисовая паста — 10 г","Яйца — 2 шт."],"steps":[["pot","Залей хлопья молоком; если нужно, влей немного воды. Вари на слабом огне 7–12 минут по инструкции."],["egg","Параллельно отвари яйца 9–10 минут после закипания."],["board","Нарежь фрукт и добавь в готовую кашу вместе с пастой. Яйца подай отдельно."]],"blender":{"time":"3–5 мин + яйца","steps":[["blender","Если овсянку сварил заранее, смешай остывшие хлопья с молоком, бананом и арахисовой пастой. Взбивай 30–60 секунд."],["egg","Яйца отвари заранее или приготовь отдельно. Сырые яйца в коктейль не добавляй."]],"note":"Порции не меняются. Для сырых хлопьев следуй инструкции на упаковке; обычный «Геркулес» лучше сварить заранее."}},"toast":{"title":"Тосты с авокадо и яйцами","time":"12 мин","kind":"toast","ings":["Зерновой хлеб — 100 г","Авокадо — 60 г","Яйца — 2 шт.","Натуральный йогурт — 100 г","Фрукт — 150 г"],"steps":[["toast","Подсуши хлеб на сухой сковороде 2–3 минуты."],["board","Разомни авокадо вилкой, слегка посоли и намажь на хлеб."],["egg","Отвари яйца или приготовь на антипригарной сковороде до готовности."],["bowl","Подай с йогуртом и фруктом."]]},"curd":{"title":"Творожная овсянка с ягодами","time":"12–15 мин","kind":"bowl","ings":["Овсянка — 60 г","Молоко — 250 мл","Творог 5% — 100 г","Клубника — 100 г","Фрукт — 100 г","Арахисовая паста — 15 г"],"steps":[["pot","Свари овсянку на молоке по инструкции."],["pan","Замороженные ягоды отдельно прогрей до кипения; дай немного остыть."],["bowl","В тёплую кашу добавь творог, ягоды, фрукт и арахисовую пасту."]],"blender":{"time":"3–5 мин с заготовкой","steps":[["blender","Смешай заранее приготовленную охлаждённую овсянку, молоко, творог, фрукт и арахисовую пасту в чаше. Взбей 30–60 секунд."],["bowl","Добавь охлаждённые прогретые ягоды (можно взбить и их). Если густо, добавь немного холодной воды."]],"note":"Кипящие продукты не помещай в закрытый блендер."}},"chicken":{"title":"Курица с рисом и овощами","time":"25 мин","kind":"pan","ings":["Куриное филе — 115 г","Рис — 100 г","Овощи — 200 г","Оливковое масло — 12 г","Паприка, йодированная соль — по вкусу"],"steps":[["pot","Промой рис и свари по инструкции (обычно 15–20 минут)."],["board","Нарежь курицу небольшими кусочками, приправь паприкой."],["pan","Обжарь на части масла 4–5 минут, добавь немного воды и туши под крышкой ещё 5–8 минут, до 74 °C внутри."],["bowl","Брокколи приготовь на пару или сковороде 6–8 минут. Подай с рисом, курицей и оставшимся маслом."]]},"turkeypasta":{"title":"Паста с индейкой в томатном соусе","time":"25 мин","kind":"pan","ings":["Цельнозерновая паста — 100 г","Филе индейки — 140 г","Томатная пассата — 150 г","Овощи — 150 г","Оливковое масло — 10 г"],"steps":[["pot","Отвари пасту 10–12 минут либо по инструкции. Оставь немного воды от пасты."],["board","Нарежь индейку кусочками, перец — полосками."],["pan","На масле обжарь индейку 5–7 минут. Добавь пассату, перец, паприку и туши 7–10 минут, до 74 °C внутри мяса."],["bowl","Смешай с пастой. Если соус густой, добавь немного воды от варки."]]},"beef":{"title":"Говядина с гречкой и салатом","time":"25 мин","kind":"pan","ings":["Стейк из говядины — 100 г","Гречка — 100 г","Томаты и огурцы — 200 г","Оливковое масло — 8 г"],"steps":[["pot","Промой гречку, залей примерно 200–220 мл воды и вари под крышкой 15–20 минут."],["pan","Обсуши стейк. Обжарь на хорошо разогретой сковороде 3–5 минут с каждой стороны (время зависит от толщины); внутри не менее 63 °C."],["board","Дай мясу отдохнуть 3 минуты. Нарежь томаты и огурцы."],["bowl","Подай с гречкой, салатом и маслом."]]},"beans":{"title":"Паста с фасолью и сыром","time":"20 мин","kind":"pot","ings":["Цельнозерновая паста — 80 г","Готовая фасоль без жидкости — 120 г","Томаты, морковь, перец — 200 г","Тёртый сыр — 25 г","Оливковое масло — 10 г"],"steps":[["pot","Отвари пасту по инструкции."],["board","Промой фасоль и нарежь овощи; морковь мелко натри."],["pan","Потуши овощи с фасолью на масле 8–10 минут. Добавь немного воды и паприку."],["bowl","Смешай с пастой и посыпь сыром."]]},"chickenpot":{"title":"Курица с запечённым картофелем","time":"35–40 мин","active":"10 мин руками","kind":"oven","ings":["Куриное филе — 105 г","Картофель — 300 г","Овощи — 200 г","Оливковое масло — 15 г","Зерновой хлеб — 30 г"],"steps":[["oven","Разогрей духовку до 200 °C."],["board","Нарежь картофель небольшими дольками. Смешай с частью масла, паприкой и солью."],["oven","Запекай картофель 30–35 минут. Через 10–15 минут добавь кусочки курицы; доведи птицу до 74 °C внутри."],["bowl","Приготовь овощной салат или брокколи и подай с оставшимся маслом и хлебом."]]},"turkeypot":{"title":"Индейка с запечённым картофелем","time":"35–40 мин","active":"10 мин руками","kind":"oven","ings":["Филе индейки — 120 г","Картофель — 300 г","Овощи — 200 г","Оливковое масло — 15 г","Зерновой хлеб — 30 г"],"steps":[["oven","Разогрей духовку до 200 °C."],["board","Нарежь картофель дольками и перемешай с частью масла и паприкой."],["oven","Запекай картофель 30–35 минут; через 10–15 минут добавь индейку. Доведи птицу до 74 °C внутри."],["bowl","Подай с овощами, оставшимся маслом и хлебом."]]},"fishrice":{"title":"Минтай с рисом и овощами","time":"25 мин","kind":"oven","ings":["Филе минтая — 150 г","Рис — 85 г","Овощи — 200 г","Оливковое масло — 15 г","Зерновой хлеб — 40 г"],"steps":[["board","Разморозь филе заранее в холодильнике. Обсуши и смажь небольшим количеством масла, приправь."],["oven","Запекай при 190–200 °C примерно 15–20 минут, до 63 °C внутри."],["pot","Одновременно свари рис по инструкции и приготовь брокколи 6–8 минут."],["bowl","Подай с овощами, хлебом и оставшимся маслом."]]},"fishpot":{"title":"Минтай с картофелем","time":"30–35 мин","kind":"oven","ings":["Филе минтая — 150 г","Картофель — 300 г","Овощи — 200 г","Оливковое масло — 15 г","Зерновой хлеб — 30 г"],"steps":[["board","Заранее разморозь рыбу в холодильнике. Нарежь картофель, обсуши филе, приправь паприкой."],["pot","Вари картофель 15–20 минут до мягкости."],["oven","Запекай минтай при 190–200 °C примерно 15–20 минут, до 63 °C внутри."],["bowl","Приготовь овощи, добавь масло и подай с хлебом."]]},"snack1":{"title":"Йогурт с творогом и фруктами","time":"5 мин","kind":"bowl","ings":["Греческий йогурт — 160 г","Творог — 80 г","Фрукт — 150 г","Грецкие орехи — 10 г","Мюсли — 20 г"],"steps":[["board","Нарежь фрукт и слегка измельчи орехи."],["bowl","Смешай йогурт и творог, добавь фрукты, мюсли и орехи."]],"blender":{"time":"3 мин","steps":[["blender","Взбей йогурт, творог и нарезанный фрукт 30–60 секунд. При необходимости добавь немного воды."],["bowl","Перелей в стакан или миску. Мюсли и измельчённые орехи добавь сверху."]],"note":"Вкуснее и проще, чем готовить ещё одно блюдо."}},"snack2":{"title":"Йогурт с мюсли и орехами","time":"5 мин","kind":"bowl","ings":["Греческий йогурт — 250 г","Банан или другой фрукт — 100 г","Грецкие орехи — 15 г","Мюсли — 30 г"],"steps":[["board","Нарежь фрукт и слегка измельчи орехи."],["bowl","Добавь в йогурт фрукт, мюсли и орехи. Можно добавить 5–10 г молотого льна."]],"blender":{"time":"3 мин","steps":[["blender","Взбей йогурт и фрукт 30–60 секунд. Если густо, добавь немного воды."],["bowl","Сверху добавь мюсли, измельчённые орехи и при желании молотый лён."]],"note":"Не добавляй лишний сахар: фрукт уже придаёт сладость."}}};
+const FOOD_DAYS=[["Пн","Понедельник",["oats","chicken","beans","snack1"]],["Вт","Вторник",["toast","turkeypasta","chickenpot","snack2"]],["Ср","Среда",["curd","beef","fishrice","snack2"]],["Чт","Четверг",["oats","beans","chicken","snack1"]],["Пт","Пятница",["toast","beef","turkeypot","snack2"]],["Сб","Суббота",["curd","chicken","beans","snack2"]],["Вс","Воскресенье",["oats","turkeypasta","fishpot","snack1"]]];
+const FOOD_SHOPS=[["Белковые продукты",[["Куриное филе","450 г"],["Филе грудки индейки","400 г"],["Говядина","200 г"],["Минтай замороженный","300 г"],["Яйца","10 шт."],["Фасоль в собственном соку","2 банки по 400 г"]]],["Молочные продукты",[["Молоко 2,5%","3 × 800 мл"],["Греческий йогурт 2%","11 × 160 г"],["Творог 5%","500 г"],["Тёртый сыр","100 г"]]],["Крупы и гарниры",[["Овсяные хлопья","400 г"],["Рис","400 г"],["Цельнозерновая паста","450 г"],["Гречка","800 г"],["Картофель","1 кг"],["Зерновой хлеб","2 × 340 г"],["Мюсли с орехом","350 г"]]],["Овощи, фрукты и ягоды",[["Брокколи","400 г"],["Цветная капуста и брокколи","400 г"],["Томаты","500 г"],["Огурцы","500 г"],["Красный перец","350 г"],["Морковь","500 г"],["Листовой салат","1 шт."],["Бананы","1 кг"],["Яблоки","700 г"],["Апельсины","700 г"],["Клубника замороженная","500 г"],["Авокадо","400 г"]]],["Заправки и остальное",[["Грецкие орехи","2 × 60 г"],["Семена льна","150 г"],["Арахисовая паста без сахара","250 г"],["Оливковое масло","250 мл"],["Томатная пассата","500 г"],["Йодированная соль","250 г"],["Паприка","20 г"]]]];
+const FOOD_LS='gymlog.nutrition.shopping.v1';
+let nutritionDay=(new Date().getDay()+6)%7,nutritionView='day',nutritionChecked=new Set();
+try{const x=JSON.parse(localStorage.getItem(FOOD_LS)||'[]');if(Array.isArray(x))nutritionChecked=new Set(x.filter(k=>typeof k==='string'&&/^\d+-\d+$/.test(k)))}catch(e){}
+function cookIcon(k){
+  const paths={
+    pot:'<path d="M12 32h40l-3 23H15z" fill="#d2e7fa"/><path d="M9 32h46M19 26h26M28 22h8v4M12 39H6v7M52 39h6v7"/><path d="M23 15q-4-5 0-9M32 15q-4-5 0-9M41 15q-4-5 0-9" stroke="#eb9862"/>',
+    pan:'<ellipse cx="27" cy="38" rx="20" ry="12" fill="#e1e9f2"/><path d="M47 36l13-10M47 41l13-10M8 40l4 9h30l5-9"/><path d="M18 29l6-6 7 6M31 32l7-7 6 6" fill="#edbe80" stroke="#b97b42"/><path d="M18 14q-4-5 0-9M30 14q-4-5 0-9" stroke="#eb9862"/>',
+    board:'<rect x="7" y="13" width="50" height="42" rx="6" fill="#f3d9b7"/><path d="M46 20h5M20 26l17 17M15 31l8-8 20 20-8 8z" fill="#d7e4f0"/><circle cx="19" cy="44" r="6" fill="#df8367" stroke="#b45a40"/><path d="M41 25l9 9M46 22l7 7" stroke="#699b71"/>',
+    oven:'<rect x="8" y="6" width="48" height="52" rx="5" fill="#e2e8ef"/><circle cx="17" cy="14" r="2"/><circle cx="24" cy="14" r="2"/><circle cx="31" cy="14" r="2"/><rect x="13" y="23" width="38" height="29" rx="3" fill="#fff3dc"/><path d="M16 45h32M20 37l5-4 5 4 5-4 5 4M19 28h26" stroke="#d89152"/>',
+    bowl:'<path d="M8 31h48q-2 23-24 23T8 31z" fill="#d5e8e0"/><path d="M8 31h48M18 30l6-16 7 12M31 30l8-14 8 14" stroke="#6b9b70"/><circle cx="24" cy="34" r="4" fill="#f09b83" stroke="#c66b55"/><circle cx="38" cy="36" r="4" fill="#f2ca78" stroke="#bc944a"/>',
+    toast:'<path d="M10 27q-4-12 9-14h26q13 2 9 14l-2 25H12z" fill="#f8d8a1" stroke="#bd8652"/><path d="M17 29q-3-7 8-7h14q11 0 8 7l-2 14H19z" fill="#acd1a7" stroke="#709f6c"/><path d="M25 35l5-4M35 32l6 5" stroke="#59865e"/>',
+    egg:'<path d="M32 6C19 6 12 27 12 38a20 20 0 0040 0C52 27 45 6 32 6z" fill="#fff5e0" stroke="#afa08c"/><circle cx="32" cy="36" r="11" fill="#eec45c" stroke="#c59b47"/>',
+    blender:'<path d="M15 7h34l-7 36H22z" fill="#d6e8df"/><path d="M49 13h8v20H45M14 7h36M23 43h18l5 13H18z"/><path d="M26 18l6 8 7-7M28 33l8 3" stroke="#e49c69"/><circle cx="32" cy="50" r="3" fill="#7ea6f2"/>'
+  };
+  return `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" fill="none" stroke="#506878" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${paths[k]||paths.bowl}</svg>`;
+}
+function nutritionSteps(steps){
+  return `<ol class="food-steps">${steps.map(([icon,step],i)=>`<li><span class="food-step-icon">${cookIcon(icon)}</span><div><b>Шаг ${i+1}</b><p>${esc(step)}</p></div></li>`).join('')}</ol>`;
+}
+function nutritionCard(id,label=''){
+  const r=FOOD_RECIPES[id];
+  return `<details class="food-recipe"><summary><span class="food-thumb">${cookIcon(r.kind)}</span><span class="food-recipe-main">${label?`<span class="food-meal-label">${esc(label)}</span>`:''}<strong>${esc(r.title)}</strong><span class="food-time">${esc(r.time)}${r.active?' · '+esc(r.active):''}${r.blender?' · есть блендер-вариант':''}</span></span><span class="food-chevron" aria-hidden="true">⌄</span></summary><div class="food-recipe-body"><h3>На одну порцию</h3><ul class="food-ingredients">${r.ings.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Как приготовить</h3>${nutritionSteps(r.steps)}${r.blender?`<section class="food-blender"><div class="food-blender-title">${cookIcon('blender')}<div><b>Быстрый вариант в блендере</b><div class="small muted">${esc(r.blender.time)}</div></div></div>${nutritionSteps(r.blender.steps)}<p class="small muted">${esc(r.blender.note)}</p></section>`:''}</div></details>`;
+}
+function nutritionSaveChecks(){
+  try{localStorage.setItem(FOOD_LS,JSON.stringify([...nutritionChecked]));return true}catch(e){return false}
+}
+function nutritionCheckCount(){
+  return `${FOOD_SHOPS.reduce((n,[g,items],gi)=>n+items.filter((_,ii)=>nutritionChecked.has(gi+'-'+ii)).length,0)} / ${FOOD_SHOPS.reduce((n,x)=>n+x[1].length,0)} отмечено`;
+}
+function nutritionShopping(){
+  return `<section class="card food-shop-head stack"><h2>Покупки на неделю</h2><p class="small muted">Фасовки из корзины, с запасом на остатки. Отмечай всё, что уже есть дома или куплено.</p><div class="row"><b id="food-shop-progress">${nutritionCheckCount()}</b><button type="button" class="linkbtn" data-nut-action="reset">Снять отметки</button></div></section>${FOOD_SHOPS.map(([g,items],gi)=>`<section class="card food-shop"><h3>${esc(g)}</h3>${items.map(([name,amount],ii)=>{const key=gi+'-'+ii,checked=nutritionChecked.has(key);return `<label class="food-check ${checked?'checked':''}"><input type="checkbox" data-food-buy="${key}" ${checked?'checked':''}><span>${esc(name)}</span><b>${esc(amount)}</b></label>`}).join('')}</section>`).join('')}`;
+}
+function renderNutrition(){
+  const day=FOOD_DAYS[nutritionDay];
+  const meals=['12:15 · Завтрак',nutritionDay===6?'16:45 · Обед после зала':'15:30 · Обед','20:30 · Ужин','23:30 · Перекус'];
+  const header=`<section class="card food-hero stack"><div class="eyebrow">Питание · объём и восстановление</div><h2>Что приготовить сегодня?</h2><p class="small muted">Сбалансированное меню на неделю. Граммовки на одну порцию, крупы в сухом виде, мясо и рыба до готовки.</p><div class="food-nav">${[['day','Меню'],['all','Рецепты'],['buy','Покупки']].map(([v,t])=>`<button type="button" data-nut-action="view" data-value="${v}" aria-pressed="${nutritionView===v}">${t}</button>`).join('')}</div></section>`;
+  let body;
+  if(nutritionView==='buy'){body=nutritionShopping()}
+  else if(nutritionView==='all'){body=`<section class="stack"><h2>Все рецепты</h2><p class="small muted">Нажми на карточку, чтобы увидеть продукты, шаги и схемы. У завтраков и перекусов есть быстрые варианты с блендером.</p>${Object.keys(FOOD_RECIPES).map(id=>nutritionCard(id)).join('')}</section>`}
+  else {body=`<section class="card stack food-week"><div class="food-days" aria-label="День недели">${FOOD_DAYS.map(([short,full],i)=>`<button type="button" data-nut-action="day" data-value="${i}" aria-label="${full}" aria-pressed="${nutritionDay===i}">${short}</button>`).join('')}</div><h2>${day[1]}</h2><div class="small muted">4 приёма пищи · ${nutritionDay===1||nutritionDay===4||nutritionDay===6?'обычно тренировочный день':'обычно день восстановления'}</div></section><section class="stack">${day[2].map((id,i)=>nutritionCard(id,meals[i])).join('')}</section><section class="card stack"><h3>В дни тренировки</h3><p class="small">Добавь 250 мл молока и 30 г хлеба к одному из приёмов пищи. Если тренировку перенёс, перенеси этот дополнительный перекус на фактический день зала.</p><p class="small muted">При подъёме в 12:00 можно сдвигать еду по аппетиту. Перед воскресным залом завтрак в 12:15, обед после тренировки; остальное время гибкое.</p></section>`}
+  return `<div class="food-page stack">${header}${body}<details class="food-safety card"><summary>Подготовка и хранение</summary><p class="small">Птицу и рыбу раздели на порции и заморозь то, что не приготовишь за 1–2 дня. Размораживай в холодильнике. Готовые блюда охлади и убери в холодильник (до +4 °C) в течение двух часов, рис охлаждай быстро и используй на следующий день. Разогревай остатки до 74 °C.</p><p class="small">Вместо банана можно использовать яблоко, апельсин или ягоды. Лён измельчай; добавляй 5–10 г по переносимости. Не наливай кипящее в закрытый блендер.</p><p class="small muted">Порции — примерный ориентир, корректируй по аппетиту и динамике тренировок. Время готовки зависит от толщины продуктов и техники.</p></details></div>`;
+}
+function nutritionClick(e){
+  const b=e.target.closest('[data-nut-action]');if(!b)return;
+  const a=b.dataset.nutAction,v=b.dataset.value;
+  if(a==='view'&&['day','all','buy'].includes(v)){nutritionView=v;render()}
+  else if(a==='day'&&Number.isInteger(+v)&&+v>=0&&+v<FOOD_DAYS.length){nutritionDay=+v;render()}
+  else if(a==='reset'){nutritionChecked.clear();const ok=nutritionSaveChecks();render();if(!ok)toast('Не удалось сохранить отметки')}
+}
+function nutritionChange(e){
+  const el=e.target;if(!el||!el.matches('[data-food-buy]'))return;
+  const key=el.dataset.foodBuy;if(el.checked)nutritionChecked.add(key);else nutritionChecked.delete(key);
+  el.closest('label')?.classList.toggle('checked',el.checked);
+  const c=document.getElementById('food-shop-progress');if(c)c.textContent=nutritionCheckCount();
+  if(!nutritionSaveChecks())toast('Отметка не сохранена');
+}
+document.addEventListener('click',nutritionClick);
+document.addEventListener('change',nutritionChange);
+
+const TITLES={today:'Тренировка',history:'История',progress:'Прогресс',body:'Тело',plan:'План',nutrition:'Питание'};
 function render(){
+  if(!Object.hasOwn(TITLES,S.tab))S.tab='today';
   document.getElementById('title').textContent=TITLES[S.tab];
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===S.tab?'page':'false'));
   const m=document.getElementById('main');
-  m.innerHTML=S.tab==='today'?renderToday():S.tab==='history'?renderHistory():S.tab==='progress'?renderProgress():S.tab==='body'?renderBody():renderPlan();
+  m.innerHTML=S.tab==='today'?renderToday():S.tab==='history'?renderHistory():S.tab==='progress'?renderProgress():S.tab==='body'?renderBody():S.tab==='nutrition'?renderNutrition():renderPlan();
   tick();
 }
 function rerender(){const a=document.activeElement,id=a&&a.id;let s0,s1;try{s0=a.selectionStart;s1=a.selectionEnd}catch(e){}
